@@ -48,19 +48,11 @@ inkline.toast('已保存');
 
 直接打开 `index.html` 可查看完整交互演示（概览 / 字阶 / 组件 / 导航）。
 
-## 预览
-
-| 概览（日间） | 组件（夜间） | 导航（三种形态） |
-| --- | --- | --- |
-| ![概览](assets/preview-overview.png) | ![组件夜间](assets/preview-components-dark.png) | ![导航](assets/preview-nav.png) |
-
-更多截图见 `assets/`：字阶（`preview-type.png`）、夜间概览（`preview-dark.png`）、实体导航（`preview-solid.png`）等。
-
 ## 仓库结构
 
 ```
 inkline/
-├── index.html                 交互式演示与规范页（纯静态）
+├── index.html                 交互式演示与规范页（自包含单文件：内联令牌 / 组件 / 运行时，可直接打开）
 ├── tokens/
 │   └── inkline.tokens.css     设计令牌：字体 / 字阶 / 间距 / 圆角 / 色彩 / 阴影 / 动效
 ├── css/
