@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>inkline · 墨线设计系统</title>
+<link rel="stylesheet" href="tokens/inkline.tokens.css">
+<link rel="stylesheet" href="css/inkline.css">
+<style>
+  :root { --ink-dock-count: 4; }
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+  body[data-nav="solid"] { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+
+  .ink-topbar { position: sticky; top: 0; z-index: var(--ink-z-sticky); background: var(--ink-canvas); }
+  .ink-topbar-in {
+    max-width: 840px; margin: 0 auto; padding: 12px 12px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .brand-mark {
+    flex: none; width: 28px; height: 28px; display: grid; place-items: center;
+    border-radius: 9px; background: var(--ink-primary); color: var(--ink-on-primary);
+    font-family: var(--ink-font-metric); font-weight: 700; font-size: 16px; line-height: 1;
+  }
+  .brand-text { min-width: 0; }
+  .brand-title { margin: 0; font-size: var(--ink-fs-title-page); line-height: var(--ink-lh-title-page); font-weight: 700; white-space: nowrap; }
+  .brand-meta { margin: 1px 0 0; font-size: var(--ink-fs-caption); line-height: var(--ink-lh-caption); color: var(--ink-text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+  .top-actions { flex: none; display: flex; align-items: center; gap: 6px; }
+  .top-actions .ink-seg__btn { height: 30px; padding: 0 10px; font-size: var(--ink-fs-caption); }
+
+  .wrap { max-width: 840px; margin: 0 auto; padding: 4px 12px 0; }
+  .panel { animation: panel-in var(--ink-mo-reveal) var(--ink-ease-out); }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .sec { margin-top: 16px; }
+  .sec:first-child { margin-top: 6px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
+  .sec-head h2 { margin: 0; font-size: var(--ink-fs-title-section); line-height: var(--ink-lh-title-section); font-weight: 700; }
+  .sec-head span { font-size: var(--ink-fs-caption); color: var(--ink-text-tertiary); }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .grow { flex: 1 1 0; min-width: 0; }
+
+  .hero { padding: 18px 16px 16px; }
+  .hero-kicker { margin: 0; font-size: var(--ink-fs-micro); line-height: var(--ink-lh-micro); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-primary-ink); }
+  .hero h1 { margin: 6px 0 0; font-family: var(--ink-font-metric); font-size: var(--ink-fs-display-xl); line-height: var(--ink-lh-display-xl); font-weight: 700; letter-spacing: -.01em; }
+  .hero p { margin: 8px 0 0; color: var(--ink-text-secondary); }
+  .hero .row { margin-top: 12px; }
+
+  /* 色板 */
+  .swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
+  .swatch { min-width: 0; }
+  .swatch-box { height: 36px; border-radius: 10px; border: 1px solid var(--ink-hairline); background: var(--sw); }
+  .swatch-name { margin: 5px 0 0; font-size: var(--ink-fs-caption); line-height: var(--ink-lh-caption); color: var(--ink-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .swatch-var { margin: 0; font-family: var(--ink-font-mono); font-size: 10px; line-height: 14px; color: var(--ink-text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 圆角阶梯 */
+  .radius-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .radius-item { text-align: center; }
+  .radius-box { width: 44px; height: 44px; background: var(--ink-primary-soft); border: 1px solid var(--ink-primary-soft-line); }
+  .radius-item span { display: block; margin-top: 5px; font-family: var(--ink-font-mono); font-size: 10px; line-height: 14px; color: var(--ink-text-tertiary); }
+
+  /* 阴影 */
+  .shadow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .shadow-tile { height: 62px; display: grid; place-items: center; border-radius: var(--ink-r-md); background: var(--ink-canvas); font-family: var(--ink-font-mono); font-size: 10px; color: var(--ink-text-tertiary); }
+  .shadow-tile.s-key { box-shadow: var(--ink-shadow-key); }
+  .shadow-tile.s-card { box-shadow: var(--ink-shadow-card); }
+  .shadow-tile.s-float { box-shadow: var(--ink-shadow-float); }
+
+  /* 字阶样张 */
+  .type-list { padding: 4px 16px; }
+  .type-row { padding: 13px 0; min-width: 0; }
+  .type-row + .type-row { border-top: 1px solid var(--ink-hairline); }
+  .type-sample { color: var(--ink-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .type-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+  .type-meta code { font-family: var(--ink-font-mono); font-size: 11px; color: var(--ink-text-tertiary); }
+  .type-meta .ink-pill { height: 18px; padding: 0 6px; font-size: 10px; }
+
+  /* 样本数据色 */
+  .up { color: var(--ink-cap-pos-ink); }
+  .down { color: var(--ink-cap-neg-ink); }
+
+  /* 弹层里的触发按钮说明 */
+  .sheet-demo-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* 导航预览框 */
+  .demo-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .demo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .demo-card { padding: 12px; }
+  .demo-card h3 { margin: 0; font-size: var(--ink-fs-title-section); line-height: var(--ink-lh-title-section); font-weight: 700; }
+  .demo-card p { margin: 3px 0 10px; font-size: var(--ink-fs-caption); line-height: var(--ink-lh-caption); color: var(--ink-text-tertiary); }
+  .demo-screen {
+    position: relative; height: 196px; overflow: hidden;
+    border-radius: var(--ink-r-xl); border: 1px solid var(--ink-border);
+    background: var(--ink-canvas);
+  }
+  .demo-lines { padding: 16px 14px; }
+  .demo-lines i { display: block; height: 9px; border-radius: 999px; background: var(--ink-surface); margin-bottom: 8px; }
+  .demo-lines i:nth-child(1) { width: 52%; height: 12px; background: var(--ink-surface-alt); }
+  .demo-lines i:nth-child(2) { width: 86%; }
+  .demo-lines i:nth-child(3) { width: 70%; }
+  .demo-lines.with-rail { padding-left: 96px; }
+  .demo-screen .ink-dock { position: absolute; left: 50%; bottom: 10px; }
+  .demo-screen .ink-dock--solid { left: 0; right: 0; bottom: 0; }
+  .demo-screen .ink-dock--rail { position: absolute; top: 0; bottom: 0; left: 0; transform: none; height: 100%; width: var(--ink-rail-w); gap: 4px; border-right: 1px solid var(--ink-hairline); padding: 10px 8px; background: var(--ink-canvas); }
+  .demo-screen .ink-dock--rail .ink-dock-item { width: 62px; height: 40px; gap: 2px; }
+  .demo-screen .ink-dock--rail .ink-dock-item svg { width: 17px; height: 17px; }
+  .demo-screen .ink-dock--rail .ink-dock-label { font-size: 9px; line-height: 12px; }
+  .demo-screen .ink-dock, .demo-screen .ink-dock--solid { --ink-dock-count: 4; }
+  .demo-float .ink-dock { --ink-dock-cell-w: 54px; --ink-dock-h: 44px; --ink-dock-pill-h: 32px; --ink-dock-icon: 20px; }
+  .demo-float .ink-dock-pill { width: min(40px, calc(var(--ink-dock-cell-w) - 8px)); }
+
+  .spec-list { list-style: none; margin: 0; padding: 0; }
+  .spec-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: var(--ink-fs-body); }
+  .spec-list li + li { border-top: 1px solid var(--ink-hairline); }
+  .spec-list b { flex: none; font-weight: 600; color: var(--ink-text-primary); }
+  .spec-list span { text-align: right; color: var(--ink-text-secondary); }
+  .code-block { margin: 0; padding: 12px; border-radius: var(--ink-r-sm); background: var(--ink-surface-alt); font-family: var(--ink-font-mono); font-size: 11px; line-height: 18px; color: var(--ink-text-secondary); overflow-x: auto; white-space: pre; }
+
+  .demo-seg .ink-seg__btn.is-on { background: var(--ink-primary-soft); color: var(--ink-primary-soft-ink); }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 359px) {
+    .brand-meta { display: none; }
+    .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body data-nav="float">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/>
+    <rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>
+  </symbol>
+  <symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 7h14M12 7v11M8.5 18h7"/>
+  </symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.5 21 8l-9 4.5L3 8l9-4.5Z"/><path d="m4 12.5 8 4 8-4"/><path d="m4 16.5 8 4 8-4"/>
+  </symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="M5.6 9h1.2M5.6 13h1.2"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 6l12 12M18 6 6 18"/>
+  </symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m9 5 7 7-7 7"/>
+  </symbol>
+</svg>
+
+<header class="ink-topbar">
+  <div class="ink-topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">i</span>
+      <div class="brand-text">
+        <h1 class="brand-title" id="pageTitle">inkline</h1>
+        <p class="brand-meta" id="pageMeta">墨线设计系统 · 令牌与组件规范</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="ink-btn--icon" type="button" data-theme-toggle aria-label="切换日间 / 夜间" title="切换日间 / 夜间">
+        <svg id="themeIcon"><use href="#i-moon"/></svg>
+      </button>
+      <div class="ink-seg" role="group" aria-label="导航栏形态">
+        <button class="ink-seg__btn" type="button" data-nav-set="float" aria-pressed="true">悬浮</button>
+        <button class="ink-seg__btn" type="button" data-nav-set="solid" aria-pressed="false">实体</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= 概览 ================= -->
+  <section class="panel" id="panel-overview" data-panel="overview">
+    <div class="sec">
+      <div class="ink-card hero">
+        <p class="hero-kicker">Design System · v1.0</p>
+        <h1>墨线 inkline</h1>
+        <p class="ink-body">一套面向移动优先、可直接复用的轻量 UI 设计规范：全部令牌以 <code>--ink-*</code> 命名，日间 / 夜间双主题，三种导航形态与一套卡片、胶囊组件。</p>
+        <div class="row">
+          <span class="ink-pill ink-pill--primary">字体与字阶</span>
+          <span class="ink-pill">圆角与胶囊</span>
+          <span class="ink-pill">悬浮 / 实体 / 侧边导航</span>
+          <span class="ink-pill">日间 / 夜间</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>字阶速览</h2><span>11 个角色 · 1 套字阶</span></div>
+      <div class="ink-card">
+        <div class="type-row" style="padding-top:0">
+          <div class="type-sample ink-display-xl">1,284,560.00</div>
+          <div class="type-meta"><code>display-xl · 32/38 · 700 · -0.01em</code></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-title-page">页面标题 Page Title</div>
+          <div class="type-meta"><code>title-page · 20/26 · 700 · 0</code></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-title-section">卡片标题 Section Title</div>
+          <div class="type-meta"><code>title-section · 15/20 · 700 · 0</code></div>
+        </div>
+        <div class="type-row" style="padding-bottom:0">
+          <div class="type-sample ink-body">正文样张 · 界面正文与说明文字走同一档 13/18 常规</div>
+          <div class="type-meta"><code>body 13/18 · 400　control 13/18 · 700　caption 11/15 · 400　micro 11/15 · 700</code></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>色彩与主题</h2><span>切换右上角日 / 夜查看</span></div>
+      <div class="stack">
+        <div class="ink-card">
+          <div class="sec-head" style="margin-bottom:10px"><h2 class="ink-caption" style="font-weight:700;color:var(--ink-text-secondary)">表面与描边</h2></div>
+          <div class="swatches">
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-canvas)"></div><p class="swatch-name">页面底</p><p class="swatch-var">--ink-canvas</p></div>
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-surface)"></div><p class="swatch-name">卡片面</p><p class="swatch-var">--ink-surface</p></div>
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-surface-alt)"></div><p class="swatch-name">内嵌面</p><p class="swatch-var">--ink-surface-alt</p></div>
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-fill)"></div><p class="swatch-name">按压填充</p><p class="swatch-var">--ink-fill</p></div>
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-border)"></div><p class="swatch-name">容器描边</p><p class="swatch-var">--ink-border</p></div>
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-border-control)"></div><p class="swatch-name">控件描边</p><p class="swatch-var">--ink-border-control</p></div>
+          </div>
+        </div>
+        <div class="ink-card">
+          <div class="sec-head" style="margin-bottom:10px"><h2 class="ink-caption" style="font-weight:700;color:var(--ink-text-secondary)">语义色</h2></div>
+          <div class="swatches">
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-primary)"></div><p class="swatch-name">主色</p><p class="swatch-var">--ink-primary</p></div>
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-success)"></div><p class="swatch-name">成功</p><p class="swatch-var">--ink-success</p></div>
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-warning)"></div><p class="swatch-name">警示</p><p class="swatch-var">--ink-warning</p></div>
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-danger)"></div><p class="swatch-name">错误</p><p class="swatch-var">--ink-danger</p></div>
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-cap-val)"></div><p class="swatch-name">胶囊主值</p><p class="swatch-var">--ink-cap-val</p></div>
+            <div class="swatch"><div class="swatch-box" style="--sw:var(--ink-dock-solid-bg)"></div><p class="swatch-name">悬浮导航底</p><p class="swatch-var">--ink-dock-solid-bg</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>圆角阶梯</h2><span>6 / 10 / 12 / 14 / 18 / 24 / 999</span></div>
+      <div class="ink-card">
+        <div class="radius-row">
+          <div class="radius-item"><div class="radius-box" style="border-radius:6px"></div><span>xs 6</span></div>
+          <div class="radius-item"><div class="radius-box" style="border-radius:10px"></div><span>sm 10</span></div>
+          <div class="radius-item"><div class="radius-box" style="border-radius:12px"></div><span>md 12</span></div>
+          <div class="radius-item"><div class="radius-box" style="border-radius:14px"></div><span>lg 14</span></div>
+          <div class="radius-item"><div class="radius-box" style="border-radius:18px"></div><span>xl 18</span></div>
+          <div class="radius-item"><div class="radius-box" style="border-radius:24px"></div><span>2xl 24</span></div>
+          <div class="radius-item"><div class="radius-box" style="border-radius:999px"></div><span>full 999</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>胶囊与状态</h2><span>颜色只承载状态，且必与文字同时出现</span></div>
+      <div class="ink-card">
+        <div class="row">
+          <span class="ink-cap"><span class="ink-cap__k">现价</span><span class="ink-cap__v">12.48</span></span>
+          <span class="ink-cap ink-cap--pos"><span class="ink-cap__k">距回本价</span><span class="ink-cap__v">+8.2%</span></span>
+          <span class="ink-cap ink-cap--neg"><span class="ink-cap__k">距回本价</span><span class="ink-cap__v">−4.6%</span></span>
+          <span class="ink-cap ink-cap--pri"><span class="ink-cap__k">股息率</span><span class="ink-cap__v">3.42%</span></span>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <span class="ink-state" data-state="online"><i></i>在线</span>
+          <span class="ink-state" data-state="loading"><i></i>加载中</span>
+          <span class="ink-state" data-state="warning"><i></i>待刷新</span>
+          <span class="ink-state" data-state="offline"><i></i>离线</span>
+          <span class="ink-state" data-state="idle">待添加</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>阴影三级</h2><span>只改 color + strength 即可整体调节</span></div>
+      <div class="ink-card">
+        <div class="shadow-grid">
+          <div class="shadow-tile s-key">shadow-key</div>
+          <div class="shadow-tile s-card">shadow-card</div>
+          <div class="shadow-tile s-float">shadow-float</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 字阶 ================= -->
+  <section class="panel" id="panel-type" data-panel="type" hidden>
+    <div class="sec">
+      <div class="sec-head"><h2>字阶角色</h2><span>基础档 13px · ≥840px 自动上浮</span></div>
+      <div class="ink-card type-list">
+        <div class="type-row">
+          <div class="type-sample ink-display-xl">1,284,560.00</div>
+          <div class="type-meta"><code>--ink-fs-display-xl · 32 / 38</code><span class="ink-pill">metric 字族</span><span class="ink-pill">700</span><span class="ink-pill">-0.01em</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-display-l">36.82%</div>
+          <div class="type-meta"><code>--ink-fs-display-l · 20 / 26</code><span class="ink-pill">metric 字族</span><span class="ink-pill">700</span><span class="ink-pill">-0.01em</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-title-page">页面标题 Page Title</div>
+          <div class="type-meta"><code>--ink-fs-title-page · 20 / 26</code><span class="ink-pill">interface 字族</span><span class="ink-pill">700</span><span class="ink-pill">0</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-title-section">卡片标题 Section Title</div>
+          <div class="type-meta"><code>--ink-fs-title-section · 15 / 20</code><span class="ink-pill">interface 字族</span><span class="ink-pill">700</span><span class="ink-pill">0</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-metric">1,284.56</div>
+          <div class="type-meta"><code>--ink-fs-metric · 20 / 26</code><span class="ink-pill">metric 字族</span><span class="ink-pill">700</span><span class="ink-pill">-0.01em</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-metric-lg">86.4%</div>
+          <div class="type-meta"><code>--ink-fs-metric-lg · 20 / 26</code><span class="ink-pill">metric 字族</span><span class="ink-pill">700</span><span class="ink-pill">-0.01em</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-num">12.48</div>
+          <div class="type-meta"><code>--ink-fs-num · 15 / 20</code><span class="ink-pill">metric 字族</span><span class="ink-pill">700</span><span class="ink-pill">-0.01em</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-body">正文样张 · 用于长句说明、段落与输入内容</div>
+          <div class="type-meta"><code>--ink-fs-body · 13 / 18</code><span class="ink-pill">interface 字族</span><span class="ink-pill">400</span><span class="ink-pill">0</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-control">按钮与控件文字 Control</div>
+          <div class="type-meta"><code>--ink-fs-control · 13 / 18</code><span class="ink-pill">interface 字族</span><span class="ink-pill">700</span><span class="ink-pill">0.01em</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-caption" style="color:var(--ink-text-secondary)">辅助说明文字 · Caption</div>
+          <div class="type-meta"><code>--ink-fs-caption · 11 / 15</code><span class="ink-pill">interface 字族</span><span class="ink-pill">400</span><span class="ink-pill">0.01em</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-micro">MICRO / 徽标 / 胶囊小字</div>
+          <div class="type-meta"><code>--ink-fs-micro · 11 / 15</code><span class="ink-pill">interface 字族</span><span class="ink-pill">700</span><span class="ink-pill">0.02em</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>字重</h2><span>仅 4 档，不做更多细分</span></div>
+      <div class="ink-card">
+        <div class="stack" style="gap:10px">
+          <div class="row" style="justify-content:space-between"><span style="font-weight:400">常规 正文与说明</span><code class="ink-mono ink-muted">--ink-fw-regular · 400</code></div>
+          <div class="row" style="justify-content:space-between"><span style="font-weight:500">中等 选中标签</span><code class="ink-mono ink-muted">--ink-fw-medium · 500</code></div>
+          <div class="row" style="justify-content:space-between"><span style="font-weight:600">半粗 副值</span><code class="ink-mono ink-muted">--ink-fw-semibold · 600</code></div>
+          <div class="row" style="justify-content:space-between"><span style="font-weight:700">粗体 标题与数值</span><code class="ink-mono ink-muted">--ink-fw-bold · 700</code></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>宽屏上浮规则</h2><span>@media (min-width: 840px)</span></div>
+      <div class="ink-card">
+        <ul class="spec-list">
+          <li><b>display-xl</b><span>32 / 38 → 34 / 40</span></li>
+          <li><b>display-l · title-page · metric</b><span>20 / 26 → 22 / 28</span></li>
+          <li><b>title-section</b><span>15 / 20 → 17 / 22</span></li>
+          <li><b>body</b><span>13 / 18 → 14 / 19</span></li>
+          <li><b>caption</b><span>11 / 15 → 12 / 16</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 组件 ================= -->
+  <section class="panel" id="panel-components" data-panel="components" hidden>
+    <div class="sec">
+      <div class="sec-head"><h2>按钮</h2><span>PRIMARY 软底主色 · SECONDARY 白底描边</span></div>
+      <div class="ink-card">
+        <div class="row">
+          <button class="ink-btn ink-btn--primary" type="button">主操作</button>
+          <button class="ink-btn" type="button">次操作</button>
+          <button class="ink-btn ink-btn--ghost" type="button">文字按钮</button>
+          <button class="ink-btn ink-btn--danger" type="button">危险</button>
+          <button class="ink-btn" type="button" disabled>禁用</button>
+          <button class="ink-btn--icon" type="button" aria-label="搜索"><svg><use href="#i-search"/></svg></button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="ink-btn ink-btn--sm ink-btn--primary" type="button">小号 36</button>
+          <button class="ink-btn ink-btn--sm" type="button">小号描边</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>输入与分段</h2><span>rest 1px 描边 · focus 主色 + 2px 软底外圈</span></div>
+      <div class="stack">
+        <div class="ink-card">
+          <div class="ink-input">
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <input type="text" placeholder="搜索组件或令牌…" aria-label="示例输入框">
+          </div>
+        </div>
+        <div class="ink-card">
+          <div class="ink-seg ink-seg--block demo-seg" role="group" aria-label="分段控件示例">
+            <button class="ink-seg__btn is-on" type="button" aria-pressed="true">紧凑</button>
+            <button class="ink-seg__btn" type="button" aria-pressed="false">标准</button>
+            <button class="ink-seg__btn" type="button" aria-pressed="false">宽松</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>指标卡</h2><span>标签 11/700 · 数值 20/700 · 副值 11/600</span></div>
+      <div class="ink-kpi-grid">
+        <div class="ink-kpi">
+          <div class="ink-kpi__label">总览数值</div>
+          <div class="ink-kpi__val">1,284.56</div>
+          <div class="ink-kpi__sub">样本 · 今日更新</div>
+        </div>
+        <div class="ink-kpi">
+          <div class="ink-kpi__label is-tip" data-sheet-open="demoSheet">可点标签</div>
+          <div class="ink-kpi__val">2,480</div>
+          <div class="ink-kpi__sub up">+12.8%</div>
+        </div>
+        <div class="ink-kpi ink-kpi--wide">
+          <div class="ink-kpi__label">宽卡（跨两列）</div>
+          <div class="ink-kpi__val">86.4<small>%</small></div>
+          <div class="ink-kpi__sub down">−3.2% 较昨日</div>
+        </div>
+        <div class="ink-kpi ink-kpi--wide">
+          <div class="ink-kpi__label">宽卡（跨两列）</div>
+          <div class="ink-kpi__val">12,480.00</div>
+          <div class="ink-kpi__sub">副值与数值同面同色系</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>胶囊</h2><span>键值胶囊 · 纯标签 · 状态胶囊</span></div>
+      <div class="ink-card">
+        <div class="row">
+          <span class="ink-cap ink-cap--lg"><span class="ink-cap__k">标签</span><span class="ink-cap__v">1,284.56</span></span>
+          <span class="ink-cap"><span class="ink-cap__k">标签</span><span class="ink-cap__v">12.48</span></span>
+          <span class="ink-cap ink-cap--sm"><span class="ink-cap__k">小</span><span class="ink-cap__v">3.42%</span></span>
+          <span class="ink-cap ink-cap--pos"><span class="ink-cap__k">正</span><span class="ink-cap__v">+8.2%</span></span>
+          <span class="ink-cap ink-cap--neg"><span class="ink-cap__k">负</span><span class="ink-cap__v">−4.6%</span></span>
+          <span class="ink-cap ink-cap--pri"><span class="ink-cap__k">主</span><span class="ink-cap__v">+0.0%</span></span>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <span class="ink-pill">默认</span>
+          <span class="ink-pill ink-pill--primary">主色</span>
+          <span class="ink-pill ink-pill--success">成功</span>
+          <span class="ink-pill ink-pill--warning">警示</span>
+          <span class="ink-pill ink-pill--danger">错误</span>
+          <span class="ink-pill ink-pill--outline">描边</span>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <span class="ink-state" data-state="online"><i></i>在线</span>
+          <span class="ink-state" data-state="loading"><i></i>加载中</span>
+          <span class="ink-state" data-state="warning"><i></i>待刷新</span>
+          <span class="ink-state" data-state="offline"><i></i>离线</span>
+          <span class="ink-state ink-state--xs" data-state="online"><i></i>紧凑状态</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>列表与徽标</h2><span>行高 48 · 行间发丝线 · 卡片标题带徽标</span></div>
+      <div class="ink-card ink-card--list">
+        <ul class="ink-list">
+          <li>
+            <button class="ink-list__row" type="button" data-toast="点击了：列表项一">
+              <span>
+                <span class="ink-body" style="display:block;font-weight:600">列表项一</span>
+                <span class="ink-caption ink-muted">辅助说明文字</span>
+              </span>
+              <svg width="16" height="16" style="color:var(--ink-icon-secondary);flex:none"><use href="#i-chev"/></svg>
+            </button>
+          </li>
+          <li>
+            <button class="ink-list__row" type="button" data-toast="点击了：列表项二">
+              <span style="display:flex;align-items:center;gap:6px">
+                <span class="ink-body" style="font-weight:600">列表项二</span>
+                <span class="ink-badge">徽标</span>
+              </span>
+              <span class="ink-num">128</span>
+            </button>
+          </li>
+          <li>
+            <button class="ink-list__row" type="button" data-toast="点击了：列表项三">
+              <span style="display:flex;align-items:center;gap:6px">
+                <span class="ink-body" style="font-weight:600">列表项三</span>
+                <span class="ink-pill ink-pill--success">已完成</span>
+              </span>
+              <svg width="16" height="16" style="color:var(--ink-icon-secondary);flex:none"><use href="#i-chev"/></svg>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>弹层与轻提示</h2><span>底部抽屉 → ≥600px 居中面板</span></div>
+      <div class="ink-card">
+        <div class="sheet-demo-row">
+          <button class="ink-btn ink-btn--primary" type="button" data-sheet-open="demoSheet">打开底部弹层</button>
+          <button class="ink-btn" type="button" data-toast="这是一条轻提示">轻提示 Toast</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 导航 ================= -->
+  <section class="panel" id="panel-nav" data-panel="nav" hidden>
+    <div class="sec">
+      <div class="grid-2">
+        <div class="ink-card">
+          <div class="sec-head" style="margin-bottom:8px"><h2>当前页面导航形态</h2></div>
+          <p class="ink-caption ink-muted" style="margin:0 0 10px">切换后底部导航实时变化，同时演示悬浮与实体两种形态。</p>
+          <div class="ink-seg ink-seg--block" role="group" aria-label="切换导航形态">
+            <button class="ink-seg__btn" type="button" data-nav-set="float" aria-pressed="true">悬浮导航栏</button>
+            <button class="ink-seg__btn" type="button" data-nav-set="solid" aria-pressed="false">实体导航栏</button>
+          </div>
+        </div>
+        <div class="ink-card">
+          <div class="sec-head" style="margin-bottom:8px"><h2>设计要点</h2></div>
+          <p class="ink-caption ink-muted" style="margin:0">悬浮形态用滑块表达选中、图标不因选中变色；实体形态用主色 + 短下划线；侧边形态用淡底块 + 主色文字。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>三种形态</h2><span>同一套 .ink-dock 结构</span></div>
+      <div class="demo-grid">
+        <div class="ink-card demo-card">
+          <h3>悬浮导航栏</h3>
+          <p>底部居中胶囊 · 选中滑块</p>
+          <div class="demo-screen demo-float">
+            <div class="demo-lines"><i></i><i></i><i></i></div>
+            <nav class="ink-dock" data-sel="0">
+              <span class="ink-dock-pill"></span>
+              <button class="ink-dock-item" type="button" aria-selected="true" aria-label="概览"><svg><use href="#i-grid"/></svg></button>
+              <button class="ink-dock-item" type="button" aria-selected="false" aria-label="字阶"><svg><use href="#i-type"/></svg></button>
+              <button class="ink-dock-item" type="button" aria-selected="false" aria-label="组件"><svg><use href="#i-layers"/></svg></button>
+              <button class="ink-dock-item" type="button" aria-selected="false" aria-label="导航"><svg><use href="#i-nav"/></svg></button>
+            </nav>
+          </div>
+        </div>
+        <div class="ink-card demo-card">
+          <h3>实体导航栏</h3>
+          <p>贴底通栏 · 短下划线</p>
+          <div class="demo-screen">
+            <div class="demo-lines"><i></i><i></i><i></i></div>
+            <nav class="ink-dock ink-dock--solid" data-sel="0">
+              <span class="ink-dock-pill"></span>
+              <button class="ink-dock-item" type="button" aria-selected="true"><svg><use href="#i-grid"/></svg><span class="ink-dock-label">概览</span></button>
+              <button class="ink-dock-item" type="button" aria-selected="false"><svg><use href="#i-type"/></svg><span class="ink-dock-label">字阶</span></button>
+              <button class="ink-dock-item" type="button" aria-selected="false"><svg><use href="#i-layers"/></svg><span class="ink-dock-label">组件</span></button>
+              <button class="ink-dock-item" type="button" aria-selected="false"><svg><use href="#i-nav"/></svg><span class="ink-dock-label">导航</span></button>
+            </nav>
+          </div>
+        </div>
+        <div class="ink-card demo-card">
+          <h3>侧边导航栏</h3>
+          <p>左侧竖排 · 淡底块选中</p>
+          <div class="demo-screen">
+            <div class="demo-lines with-rail"><i></i><i></i><i></i><i></i></div>
+            <nav class="ink-dock ink-dock--rail" data-sel="0">
+              <button class="ink-dock-item" type="button" aria-selected="true"><svg><use href="#i-grid"/></svg><span class="ink-dock-label">概览</span></button>
+              <button class="ink-dock-item" type="button" aria-selected="false"><svg><use href="#i-type"/></svg><span class="ink-dock-label">字阶</span></button>
+              <button class="ink-dock-item" type="button" aria-selected="false"><svg><use href="#i-layers"/></svg><span class="ink-dock-label">组件</span></button>
+              <button class="ink-dock-item" type="button" aria-selected="false"><svg><use href="#i-nav"/></svg><span class="ink-dock-label">导航</span></button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><h2>尺寸规格</h2><span>全部来自 --ink-* 令牌</span></div>
+      <div class="stack">
+        <div class="ink-card">
+          <div class="sec-head" style="margin-bottom:4px"><h2>悬浮导航栏 · Floating Dock</h2></div>
+          <ul class="spec-list">
+            <li><b>栏高 / 内衬</b><span>48px / 3px（--ink-dock-h / --ink-dock-inset）</span></li>
+            <li><b>格宽</b><span>min(72px, (100vw − 24px) ÷ 格数)（--ink-dock-cell-w）</span></li>
+            <li><b>选中滑块</b><span>高 34px · 宽 min(48px, 格宽 − 8px) · 全圆角</span></li>
+            <li><b>图标</b><span>22px · 选中不变色 · 按压缩放 0.94</span></li>
+            <li><b>外壳</b><span>--ink-dock-solid-bg + --ink-shadow-card，全圆角</span></li>
+            <li><b>页面让位</b><span>--ink-dock-reserved = 56px（再加安全区与间距）</span></li>
+          </ul>
+        </div>
+        <div class="ink-card">
+          <div class="sec-head" style="margin-bottom:4px"><h2>实体导航栏 · Solid Bar</h2></div>
+          <ul class="spec-list">
+            <li><b>容器</b><span>通栏贴底 · padding 6px 8px · 顶边 1px --ink-nav-line</span></li>
+            <li><b>项</b><span>高 54px · 图标 22px · 图标下 2px 间距文字</span></li>
+            <li><b>文字</b><span>caption（11–12px）· 未选 500 / 选中 700</span></li>
+            <li><b>选中指示</b><span>主色 --ink-nav-on + 18×3px 短下划线（圆角 2px）</span></li>
+            <li><b>底色</b><span>--ink-nav-bg · 无阴影 · 无高亮描边</span></li>
+          </ul>
+        </div>
+        <div class="ink-card">
+          <div class="sec-head" style="margin-bottom:4px"><h2>侧边导航栏 · Rail</h2></div>
+          <ul class="spec-list">
+            <li><b>栏宽</b><span>84px（--ink-rail-w）· 项 68 × 64（--ink-rail-item-*）</span></li>
+            <li><b>项圆角 / 间距</b><span>14px · 项间 8px · 图标 24px</span></li>
+            <li><b>文字</b><span>caption 11–12px · 未选 --ink-text-tertiary</span></li>
+            <li><b>选中</b><span>--ink-rail-selected-bg（主色 11–12% 透明）+ 文字主色 700</span></li>
+            <li><b>触发</b><span>横屏且宽 ≥720px 时追加 .ink-dock--rail（见下）</span></li>
+          </ul>
+        </div>
+        <div class="ink-card">
+          <div class="sec-head" style="margin-bottom:8px"><h2>横屏自动切换为侧边栏</h2></div>
+          <pre class="code-block">@media (orientation: landscape) and (min-width: 720px) {
+  body { padding-left: var(--ink-rail-w); }
+  .ink-dock { /* 追加 .ink-dock--rail 或在此覆写为竖排布局 */ }
+  .ink-dock-pill { display: none; }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= 底部导航 ================= -->
+<nav class="ink-dock" id="inkDock" role="tablist" aria-label="主导航" data-sel="overview">
+  <span class="ink-dock-pill" aria-hidden="true"></span>
+  <button class="ink-dock-item" type="button" role="tab" aria-selected="true" data-key="overview" aria-label="概览" title="概览">
+    <svg><use href="#i-grid"/></svg>
+    <span class="ink-dock-label">概览</span>
+  </button>
+  <button class="ink-dock-item" type="button" role="tab" aria-selected="false" data-key="type" aria-label="字阶" title="字阶">
+    <svg><use href="#i-type"/></svg>
+    <span class="ink-dock-label">字阶</span>
+  </button>
+  <button class="ink-dock-item" type="button" role="tab" aria-selected="false" data-key="components" aria-label="组件" title="组件">
+    <svg><use href="#i-layers"/></svg>
+    <span class="ink-dock-label">组件</span>
+  </button>
+  <button class="ink-dock-item" type="button" role="tab" aria-selected="false" data-key="nav" aria-label="导航" title="导航">
+    <svg><use href="#i-nav"/></svg>
+    <span class="ink-dock-label">导航</span>
+  </button>
+</nav>
+
+<!-- ================= 示例弹层 ================= -->
+<div class="ink-mask" id="demoSheet" aria-hidden="true">
+  <div class="ink-sheet" role="dialog" aria-modal="true" aria-labelledby="demoSheetTitle">
+    <div class="ink-sheet__grip"></div>
+    <div class="ink-sheet__head">
+      <div>
+        <h2 class="ink-sheet__title" id="demoSheetTitle">弹层标题</h2>
+        <p class="ink-sheet__meta">2026-12-28 · 14:20</p>
+      </div>
+      <button class="ink-btn--icon ink-sheet__close" type="button" data-sheet-close aria-label="关闭">
+        <svg><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="ink-sheet__body">
+      <dl class="ink-tiles">
+        <div class="ink-tile"><dt>指标 A</dt><dd>1,284.56</dd></div>
+        <div class="ink-tile"><dt>指标 B</dt><dd>36.82%</dd></div>
+        <div class="ink-tile ink-tile--wide"><dt>通栏指标</dt><dd>12,480.00<small>元</small></dd></div>
+      </dl>
+      <p class="ink-sheet__note">说明：点遮罩、关闭按钮或按 Esc 均可关闭；≥600px 自动变为居中面板。</p>
+    </div>
+    <div class="ink-sheet__foot">
+      <span class="ink-caption ink-muted">底部操作区</span>
+      <button class="ink-btn ink-btn--primary" type="button" data-sheet-close>知道了</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/inkline.js"></script>
+<script>
+(function () {
+  var META = {
+    overview:   { title: 'inkline', meta: '墨线设计系统 · 令牌与组件规范' },
+    type:       { title: '字阶',     meta: '11 个角色 · 字体 / 字号 / 行高 / 字重' },
+    components: { title: '组件',     meta: '卡片 / 按钮 / 胶囊 / 弹层' },
+    nav:        { title: '导航',     meta: '悬浮 · 实体 · 侧边三种形态' }
+  };
+  var title = document.getElementById('pageTitle');
+  var meta = document.getElementById('pageMeta');
+
+  document.addEventListener('inkline:select', function (ev) {
+    var key = ev.detail.key;
+    if (!META[key]) return;
+    document.querySelectorAll('.panel').forEach(function (p) {
+      p.hidden = p.getAttribute('data-panel') !== key;
+    });
+    if (META[key]) {
+      title.textContent = META[key].title;
+      meta.textContent = META[key].meta;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* 主题图标随切换更新 */
+  function syncThemeIcon() {
+    var icon = document.getElementById('themeIcon');
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (icon) icon.innerHTML = '<use href="' + (dark ? '#i-sun' : '#i-moon') + '"/>';
+  }
+  document.addEventListener('inkline:theme', syncThemeIcon);
+  syncThemeIcon();
+
+  /* 演示用分段控件 */
+  document.querySelectorAll('.demo-seg').forEach(function (seg) {
+    seg.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('.ink-seg__btn');
+      if (!btn) return;
+      seg.querySelectorAll('.ink-seg__btn').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+  });
+
+  /* 列表行 / 轻提示按钮 */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-toast]') : null;
+    if (t) window.inkline.toast(t.getAttribute('data-toast'));
+  });
+})();
+</script>
+</body>
+</html>

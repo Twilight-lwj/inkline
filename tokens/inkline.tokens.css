@@ -1,0 +1,309 @@
+/* ==========================================================================
+   inkline · Design Tokens
+   --------------------------------------------------------------------------
+   全部令牌以 --ink- 前缀命名，独立可复用，不依赖任何框架或构建工具。
+   · 日间：:root
+   · 夜间：:root[data-theme="dark"]
+   · 宽屏（≥840px）：字阶自动上浮一档
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---------------- 字体族 ---------------- */
+  --ink-font-interface: "Nunito", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", Roboto, system-ui, sans-serif;
+  --ink-font-metric: "Outfit", "Nunito", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", system-ui, sans-serif;
+  --ink-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* ---------------- 字重 ---------------- */
+  --ink-fw-regular: 400;
+  --ink-fw-medium: 500;
+  --ink-fw-semibold: 600;
+  --ink-fw-bold: 700;
+
+  /* ---------------- 字阶（字号 / 行高） ---------------- */
+  --ink-fs-display-xl: 32px;  --ink-lh-display-xl: 38px;   /* 首屏大数 / 弹窗主角数字 */
+  --ink-fs-display-l: 20px;   --ink-lh-display-l: 26px;    /* 次级大数 / 磁贴数值 */
+  --ink-fs-title-page: 20px;  --ink-lh-title-page: 26px;   /* 页面标题 / 品牌名 */
+  --ink-fs-title-section: 15px; --ink-lh-title-section: 20px; /* 卡片标题 */
+  --ink-fs-metric: 20px;      --ink-lh-metric: 26px;       /* KPI 主数值 */
+  --ink-fs-metric-lg: 20px;   --ink-lh-metric-lg: 26px;    /* 顶栏 KPI 主数值 */
+  --ink-fs-num: 15px;         --ink-lh-num: 20px;          /* 列表数值 / 行内数字 */
+  --ink-fs-body: 13px;        --ink-lh-body: 18px;         /* 正文 / 输入 */
+  --ink-fs-control: 13px;     --ink-lh-control: 18px;      /* 按钮 / 分段 / 选项 */
+  --ink-fs-caption: 11px;     --ink-lh-caption: 15px;      /* 辅助说明 / 标签 */
+  --ink-fs-micro: 11px;       --ink-lh-micro: 15px;        /* 徽标 / 状态 / 胶囊内小字 */
+
+  /* ---------------- 间距（4 的倍数节奏） ---------------- */
+  --ink-s-1: 4px;
+  --ink-s-1-5: 6px;
+  --ink-s-2: 8px;
+  --ink-s-3: 12px;
+  --ink-s-4: 16px;
+  --ink-s-5: 20px;
+  --ink-s-6: 24px;
+  --ink-s-8: 32px;
+
+  /* ---------------- 圆角 ---------------- */
+  --ink-r-xs: 6px;     /* 极小图标底 / 行内小块 */
+  --ink-r-sm: 10px;    /* 输入框 / 次按钮 / 内嵌磁贴 */
+  --ink-r-md: 12px;    /* 主按钮 / 按压态方形热区 */
+  --ink-r-lg: 14px;    /* 卡片 */
+  --ink-r-xl: 18px;    /* 弹层 / 桌面面板 */
+  --ink-r-2xl: 24px;   /* 大容器 */
+  --ink-r-full: 999px; /* 胶囊 / 开关 / 悬浮导航 */
+
+  /* ---------------- 控件高度 ---------------- */
+  --ink-h-sm: 36px;
+  --ink-h-md: 40px;          /* 输入框 */
+  --ink-h-lg: 44px;          /* 主按钮（触屏） */
+  --ink-h-lg-dense: 38px;    /* 主按钮（桌面） */
+  --ink-h-xl: 48px;          /* 列表行 */
+  --ink-h-xxl: 64px;
+  --ink-hit: 44px;           /* 最小可点热区 */
+
+  /* ---------------- 动效 ---------------- */
+  --ink-mo-press: 120ms;     /* 按压反馈 */
+  --ink-mo-color: 180ms;     /* 颜色 / 描边过渡 */
+  --ink-mo-icon: 200ms;      /* 图标变换 */
+  --ink-mo-tab: 220ms;       /* 导航滑块 / 分页 */
+  --ink-mo-sheet: 240ms;     /* 抽屉入场 */
+  --ink-mo-reveal: 220ms;    /* 渐显 */
+  --ink-mo-shimmer: 700ms;   /* 骨架呼吸 */
+  --ink-ease: cubic-bezier(.4, 0, .2, 1);
+  --ink-ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ink-ease-out: cubic-bezier(0, 0, .2, 1);
+  --ink-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  /* ---------------- 焦点环 ---------------- */
+  --ink-focus: #2F3AB8;
+  --ink-focus-halo: #FFFFFF;
+  --ink-focus-w: 2px;
+  --ink-focus-off: 2px;
+
+  /* ---------------- 层级（全局只此 5 档） ---------------- */
+  --ink-z-sticky: 20;
+  --ink-z-fab: 40;
+  --ink-z-dock: 45;
+  --ink-z-overlay: 70;
+  --ink-z-toast: 90;
+
+  /* ---------------- 链接四态 ---------------- */
+  --ink-link: #3F49AD;
+  --ink-link-hover: #2C3591;
+  --ink-link-visited: #6B4FA8;
+  --ink-link-active: #232B7A;
+
+  /* ---------------- 表面与描边 ---------------- */
+  --ink-canvas: #FFFFFF;        /* 页面底色 / 弹层底色 */
+  --ink-surface: #EEF0F4;       /* 卡片面 */
+  --ink-surface-alt: #E9EBF2;   /* 卡片内嵌磁贴 / 输入底 */
+  --ink-fill: #DFE3EB;          /* 按压 / 悬停填充 */
+  --ink-border: #DFE3EB;        /* 容器描边 */
+  --ink-border-control: #7C889C;/* 控件描边（输入 / 虚线提示） */
+  --ink-hairline: rgba(26, 34, 49, .07); /* 行间发丝线 */
+  --ink-scrim: rgba(16, 22, 32, .44);    /* 遮罩 */
+
+  /* ---------------- 文字与图标 ---------------- */
+  --ink-text-primary: #1A2231;
+  --ink-text-secondary: #404C60;
+  --ink-text-tertiary: #5A677C;
+  --ink-text-disabled: #8B96A8;
+  --ink-icon-primary: #000000;
+  --ink-icon-secondary: #7C889C;
+
+  /* ---------------- 语义色 ---------------- */
+  --ink-primary: #3F49AD;
+  --ink-primary-ink: #3F49AD;
+  --ink-primary-soft: #E9EBFA;
+  --ink-primary-soft-line: rgba(63, 73, 173, .26);
+  --ink-primary-soft-ink: #3F49AD;
+  --ink-on-primary: #FFFFFF;
+  --ink-success: #0F8A5F;
+  --ink-success-ink: #0A7350;
+  --ink-success-soft: #E3F2EC;
+  --ink-warning: #A86412;
+  --ink-warning-ink: #8A520F;
+  --ink-warning-soft: #F8EFDF;
+  --ink-danger: #C62828;
+  --ink-danger-ink: #C62828;
+  --ink-danger-soft: #FBEAEA;
+
+  /* ---------------- 胶囊 / 数值胶囊 ---------------- */
+  --ink-cap-bg: var(--ink-canvas);
+  --ink-cap-ink: #3E4F6E;
+  --ink-cap-val: #101A2E;
+  --ink-cap-pos-ink: #A31B1B;
+  --ink-cap-neg-ink: #056044;
+  --ink-cap-pri-ink: #16247A;
+
+  /* ---------------- 涨跌行浅底（红涨绿跌，可替换语义） ---------------- */
+  --ink-row-pos-bg: rgba(198, 40, 40, .08);
+  --ink-row-neg-bg: rgba(15, 138, 95, .08);
+
+  /* ---------------- 按钮 ---------------- */
+  --ink-btn-bg: #FFFFFF;
+  --ink-btn-line: rgba(26, 34, 49, .14);
+  --ink-btn-off-bg: rgba(26, 34, 49, .06);
+  --ink-btn-off-ink: #8B96A8;
+
+  /* ---------------- 输入 ---------------- */
+  --ink-input-bg: #E9EBF2;
+
+  /* ---------------- 反色表面 ---------------- */
+  --ink-inverse-surface: #1A2231;
+  --ink-inverse-ink: #FFFFFF;
+
+  /* ---------------- 导航 · 悬浮 Dock ---------------- */
+  --ink-dock-count: 5;                        /* 格数（按实际项数覆盖） */
+  --ink-dock-h: 48px;
+  --ink-dock-inset: 3px;
+  --ink-dock-pill-h: 34px;
+  --ink-dock-cell-max: 72px;
+  --ink-dock-cell-w: min(var(--ink-dock-cell-max), calc((100vw - 24px) / var(--ink-dock-count)));
+  --ink-dock-icon: 22px;
+  --ink-dock-reserved: 56px;                  /* 页面底部为 Dock 让位的高度 */
+  --ink-dock-solid-bg: #DFE3EB;               /* 悬浮 Dock 外壳 */
+  --ink-dock-solid-pill: #FFFFFF;             /* 悬浮 Dock 选中滑块 */
+  --ink-dock-solid-icon: #000000;
+  --ink-dock-icon-off: #000000;
+  --ink-dock-icon-on: #000000;
+
+  /* ---------------- 导航 · 实体导航栏 ---------------- */
+  --ink-nav-bg: #FFFFFF;
+  --ink-nav-line: rgba(26, 34, 49, .10);
+  --ink-nav-off: #7C889C;
+  --ink-nav-on: #3F49AD;
+
+  /* ---------------- 导航 · 侧边 Rail ---------------- */
+  --ink-rail-w: 84px;
+  --ink-rail-item-w: 68px;
+  --ink-rail-item-h: 64px;
+  --ink-rail-icon: 24px;
+  --ink-rail-icon-gap: 4px;
+  --ink-rail-selected-bg: rgba(63, 73, 173, .11);
+  --ink-rail-selected-ink: #3F49AD;
+
+  /* ---------------- 阴影（只改 color + strength 即可整体调节） ---------------- */
+  --ink-shadow-color: 23, 28, 40;
+  --ink-shadow-strength: 1;
+  --ink-shadow-none: none;
+  --ink-shadow-key: 0 2px 3px -1px rgba(var(--ink-shadow-color), calc(.10 * var(--ink-shadow-strength))),
+                    0 5px 10px -2px rgba(var(--ink-shadow-color), calc(.05 * var(--ink-shadow-strength)));
+  --ink-shadow-card: 0 4px 6px -1px rgba(var(--ink-shadow-color), calc(.12 * var(--ink-shadow-strength))),
+                     0 10px 20px -2px rgba(var(--ink-shadow-color), calc(.07 * var(--ink-shadow-strength)));
+  --ink-shadow-float: 0 6px 10px -1px rgba(var(--ink-shadow-color), calc(.14 * var(--ink-shadow-strength))),
+                      0 16px 32px -3px rgba(var(--ink-shadow-color), calc(.08 * var(--ink-shadow-strength)));
+}
+
+/* ---------------- 宽屏字阶上浮（≥840px） ---------------- */
+@media (min-width: 840px) {
+  :root {
+    --ink-fs-display-xl: 34px;   --ink-lh-display-xl: 40px;
+    --ink-fs-display-l: 22px;    --ink-lh-display-l: 28px;
+    --ink-fs-title-page: 22px;   --ink-lh-title-page: 28px;
+    --ink-fs-title-section: 17px; --ink-lh-title-section: 22px;
+    --ink-fs-metric: 22px;       --ink-lh-metric: 28px;
+    --ink-fs-metric-lg: 22px;    --ink-lh-metric-lg: 28px;
+    --ink-fs-body: 14px;         --ink-lh-body: 19px;
+    --ink-fs-control: 13.5px;    --ink-lh-control: 18px;
+    --ink-fs-caption: 12px;      --ink-lh-caption: 16px;
+    --ink-fs-micro: 11.5px;      --ink-lh-micro: 15px;
+  }
+}
+
+/* ==========================================================================
+   夜间模式
+   ========================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ink-canvas: #000000;
+  --ink-surface: #242424;
+  --ink-surface-alt: #232326;
+  --ink-fill: #2E2E2E;
+  --ink-border: #45454A;
+  --ink-border-control: #767E8C;
+  --ink-hairline: rgba(237, 237, 237, .09);
+  --ink-scrim: rgba(0, 0, 0, .62);
+
+  --ink-text-primary: #EDEDED;
+  --ink-text-secondary: #B4BCC8;
+  --ink-text-tertiary: #A6A6A6;
+  --ink-text-disabled: #6E6E6E;
+  --ink-icon-primary: #FFFFFF;
+  --ink-icon-secondary: #8E8E8E;
+
+  --ink-primary: #5B68D6;
+  --ink-primary-ink: #8C96F2;
+  --ink-primary-soft: rgba(140, 150, 242, .12);
+  --ink-primary-soft-line: rgba(140, 150, 242, .32);
+  --ink-primary-soft-ink: #A9B2F8;
+  --ink-on-primary: #FFFFFF;
+  --ink-success: #34D399;
+  --ink-success-ink: #34D399;
+  --ink-success-soft: rgba(52, 211, 153, .12);
+  --ink-warning: #E5A54B;
+  --ink-warning-ink: #E5A54B;
+  --ink-warning-soft: rgba(229, 165, 75, .12);
+  --ink-danger: #FF6B6B;
+  --ink-danger-ink: #FF6B6B;
+  --ink-danger-soft: rgba(255, 107, 107, .12);
+
+  --ink-cap-bg: var(--ink-canvas);
+  --ink-cap-ink: #B9C6E0;
+  --ink-cap-val: #F2F6FF;
+  --ink-cap-pos-ink: #FF6B6B;
+  --ink-cap-neg-ink: #3FD6A4;
+  --ink-cap-pri-ink: #CBD5FF;
+
+  --ink-row-pos-bg: rgba(255, 107, 107, .12);
+  --ink-row-neg-bg: rgba(52, 211, 153, .12);
+
+  --ink-btn-bg: rgba(255, 255, 255, .07);
+  --ink-btn-line: rgba(237, 237, 237, .16);
+  --ink-btn-off-bg: rgba(237, 237, 237, .06);
+  --ink-btn-off-ink: #8A8A8A;
+
+  --ink-input-bg: rgba(255, 255, 255, .05);
+  --ink-inverse-surface: #EDEDED;
+  --ink-inverse-ink: #12161D;
+
+  --ink-dock-solid-bg: #32343C;
+  --ink-dock-solid-pill: #454A66;
+  --ink-dock-solid-icon: #B9BECB;
+  --ink-dock-icon-off: #A2A7B4;
+  --ink-dock-icon-on: #D2D7FF;
+
+  --ink-nav-bg: #1C1D21;
+  --ink-nav-line: rgba(237, 237, 237, .08);
+  --ink-nav-off: #8E8E8E;
+  --ink-nav-on: #8C96F2;
+
+  --ink-rail-selected-bg: rgba(140, 150, 242, .12);
+  --ink-rail-selected-ink: #8C96F2;
+
+  --ink-focus: #A9B2F8;
+  --ink-focus-halo: #000000;
+  --ink-link: #A9B2F8;
+  --ink-link-hover: #C3CBFF;
+  --ink-link-visited: #C0A6F0;
+  --ink-link-active: #D6DCFF;
+
+  /* 暗底需要更强的接触阴影：1.6× 纵向强度 */
+  --ink-shadow-color: 0, 0, 0;
+  --ink-shadow-strength: 1.6;
+}
+
+/* ---------------- 减弱动效偏好 ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ink-mo-press: 0ms;
+    --ink-mo-color: 0ms;
+    --ink-mo-icon: 0ms;
+    --ink-mo-tab: 0ms;
+    --ink-mo-sheet: 0ms;
+    --ink-mo-reveal: 0ms;
+    --ink-mo-shimmer: 0ms;
+  }
+}
