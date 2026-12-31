@@ -5,7 +5,8 @@
 - **灰底白卡双主题**：日间画布 `#F5F6F7` → 白卡 `#FFFFFF` → 卡内软面 `#F3F4F5`；夜间 `#000` → `#242424` → `#2E2E2E` 正向提亮；逐组件重映射避免白融一片。
 - **27+1 主题色块**：27 个记账主题色 + 第 28 兼容色墨线靛蓝 `#3F49AD`，默认原靛蓝（墨线靛蓝）`#3F49AD`（蜜金 `#F8C91C` 保留在 27 色卡中可切换）；色块用 `--ink-accent`，文字用四底 ≥4.5 的 `--ink-accent-text`，实色前景按白/深 WCAG 对比取高者；支持任意自定义 HEX 与 localStorage。
 - **4 套收支色板 × 方向翻转**：`soft / vivid / report / ink` × 默认红收绿支 / 可切红支绿收；`--ink-income/expense(-soft/-text)` 纯 CSS 交换，涨跌色 `.is-pos/.is-neg` 解耦不翻转。
-- **系统字阶与真实显示缩放**：记账系统字体栈 + `tabular-nums`，11+1 字阶，移除 ≥840px 字阶自动上浮；`fontScaleProvider` 8 档 `-3…4`（0.80–1.32）+ 自定义 0.7–1.5 互斥规则、`UIScaleService` Web 设备补偿；绝不使用 `noScaling` 锁死无障碍缩放。
+- **记账字阶与真实显示缩放（2.1.0）**：记账系统字体栈 + 金额 `tabular-nums`，**12 个兼容字阶类 + 9 个新增语义角色类**（根页头 23/600/1.3、带返回页头 18/600/1.3、区块与弹层标题 16/600/1.25、列表标题 14/500/1.3、正文 14/400/1.25、大正文 15/400/1.28、辅助 12/400、元信息 11/400、角标 10/400；金额 34/24/20/16 w600）；行高全部改为**无单位倍数**、字距统一 `0`、常规标题与金额不再默认 w700；根字号解耦为 `html { font-size: 100% }`（1rem 恢复浏览器默认 16px，不随 font-scale 漂移）；移除 ≥840px 字阶自动上浮，`fontScaleProvider` 8 档 `-3…4`（0.80–1.32）+ 自定义 0.7–1.5 互斥规则、`UIScaleService` Web 设备补偿，绝不使用 `noScaling`。
+- **三档按钮与场景规范（2.1.0）**：尺寸（`--lg` / 默认中 / `--sm`）与颜色（`--solid` / `--primary` / 默认描边 / `--ghost` / `--danger`）**完全正交**——大按钮基准 ≥48px（`max(48px, 48×ui-scale)`，不会被设备补偿压回 44）、13/600、r14、min-width 120；中按钮最小高 44、13/500、r14（单独 `--solid` 同为中档 13/500，不再硬写 14px w600）；小按钮 **34 视觉壳 + 居中伪元素 ≥44×44 点击热区**、12/500、r10，配 `.ink-btn-group`（横 8 / 纵 10 间距）防热区重叠；附大按钮 6 场景、小按钮 7 场景、五问决策树与弹窗左取消右确认规则。
 - **三形态单滑块导航**：悬浮 56 高 r28 外壳 + 44 高 r22 `accent-soft` 滑块、实体 18×3 单下划线横移、Rail 单滑块纵向位移；常显标签、roving tabindex、可选 `data-dock-action="center"`「记一笔」命令按钮。
 - **材质与无障碍**：白天轻环境影、`shadow-dock/sheet/thumb`、带 `@supports` 实色回退的毛玻璃、夜间不反色的纸张小票（4+4 虚线 + 6px/12px 无残齿撕边）；弱字 ≥4.5、热区 ≥44、`:focus-visible` 内缩防裁、弹层 focus trap + 背景 inert、Toast `aria-live`、完整 reduced-motion 降级。
 - **自包含演示页**：`index.html` 内联 tokens / CSS / JS，无外部 CSS/JS 请求，`file://` 直接打开即用。
@@ -24,9 +25,17 @@
 
 ```html
 <div class="ink-card">
+  <h3 class="ink-title-card">账户概览</h3>
+  <span class="ink-amount ink-amount--lg"><small>¥</small>12,480.00</span>
   <span class="ink-cap"><span class="ink-cap__k">现价</span><span class="ink-cap__v">12.48</span></span>
-  <button class="ink-btn ink-btn--primary" type="button">浅底主按钮</button>
-  <button class="ink-btn ink-btn--solid" type="button">实色主按钮</button>
+  <!-- 中按钮（默认尺寸档）：13/500、最小高 44；--solid / --primary 只改颜色 -->
+  <div class="ink-btn-group">
+    <button class="ink-btn ink-btn--primary" type="button">浅底主按钮</button>
+    <button class="ink-btn ink-btn--solid" type="button">中档实色 13/500</button>
+    <button class="ink-btn ink-btn--sm" type="button">小按钮 · 44 热区</button>
+  </div>
+  <!-- 大按钮（独占主提交）：基准 ≥48px（max(48px, 48×ui-scale)，不被设备补偿压回 44）、13/600；通栏加 ink-btn--block -->
+  <button class="ink-btn ink-btn--lg ink-btn--solid ink-btn--block" type="button" style="margin-top:12px">保存账单</button>
 </div>
 
 <!-- 悬浮导航栏（默认）：常显 label 与项数一致；JS 会自动测量定位 pill -->
@@ -122,9 +131,9 @@ inkline/
 ├── scripts/
 │   └── sync_index.py          标准库幂等同步脚本：把三份外部文件写入 index.html 的内联标记段（--check 只校验）
 ├── docs/
-│   ├── typography.md          字体栈、融合字阶、8 档/自定义缩放与 ui-scale
+│   ├── typography.md          字体栈、记账字阶（标题/正文/列表/金额速查）、字重分工、8 档/自定义缩放与 ui-scale
 │   ├── theme.md               灰底白卡、27+1 主题色、收支色板、阴影/玻璃/纸张
-│   ├── components.md          组件尺寸、色卡、缩放、开关、弹层无障碍与材质规格
+│   ├── components.md          按钮三档×颜色正交矩阵与场景规范、卡片/输入/弹层无障碍与材质规格
 │   └── navigation.md          悬浮 / 实体 / Rail 单滑块规格、几何公式、中心动作与键盘
 ├── CHANGELOG.md
 └── LICENSE
@@ -145,8 +154,9 @@ python3 scripts/sync_index.py --check  # CI/提交前校验内联与外部一致
 
 - 圆角：`xs 6 / sm 10 / md 14 / lg 20 / xl 24 / 2xl 28 / full 999`
 - 间距：`4 / 6 / 8 / 12 / 16 / 20 / 24 / 32`；语义 gutter `--ink-page-gutter: 16px`、`--ink-card-gap: 12px`、`--ink-card-pad: 16px`
-- 字阶（scale=1）：`display-xl 32/40`、`metric-lg 24/32`、`metric 20/26`、`display-l 18/24`、`title-page 20/26`、`title-section 16/22`、`num 16/20`、`body-lg 15/19`、`body 14/20`、`control 13/18`、`caption 12/16`、`micro 11/14`；根字号 `14px × font-scale`
-- 热区：`--ink-hit: 44px`（固定下限，不乘 ui-scale 缩小）
+- 字阶（scale=1，格式 `字号/行高倍数`，字距均 0）：`display-xl 34/1.25`、`metric-lg 24/1.25`、`metric 20/1.25`、`display-l 18/1.25`、`title-page 18/1.3`、`title-section 16/1.25`、`num 16/1.25`、`body-lg 15/1.28`、`body 14/1.25`、`control 13/1.25`、`caption 12/1.25`、`micro 11/1.25`（w400）；新增 `title-root 23/1.3`、`title-lg 18/1.3`、`title-card 16/1.25`、`title-md 15/1.25`、`list-title 14/1.3`、`input 14/1.25`、`dialog-body 14/1.6`、`tag 10/1.2`；按钮文字 `btn-lg 13/1.25(w600)`、`btn-md 13/1.25(w500)`、`btn-sm 12/1.25(w500)`；根字号 `html { font-size: 100% }`（标准 16px，不随 font-scale 变化）
+- 按钮三档（uiComp=1，scale=1）：大 `--lg` `min-height: max(48px, var(--ink-h-xl))`（基准 ≥48px，`max(48px, 48×ui-scale)` 不被设备补偿压回 44） / min-w 120 / pad `10px 20px` / r14 / 图标 18 / gap 8；中默认 `min-height: max(44px, 44×ui-scale)` / pad `8px 16px` / r14 / 图标 16 / gap 6；小 `--sm` 视觉壳高 34、min-w 36、pad `6px 10px`、r10、图标 14、gap 4，伪元素热区 ≥44×44
+- 热区：`--ink-hit: 44px`（固定下限，不乘 ui-scale 缩小；小按钮通过伪元素满足，真实视觉壳保持紧凑）
 - 层级：`--ink-z-sticky 20` · `--ink-z-fab 40` · `--ink-z-dock 45` · `--ink-z-overlay 70` · `--ink-z-toast 90`
 - 动效：`--ink-mo-press 120ms` · `color 180ms` · `icon 200ms` · `tab 220ms` · `sheet 240ms` · `reveal 220ms` · `shimmer 700ms`
 

@@ -25,19 +25,77 @@
   --ink-fw-semibold: 600;
   --ink-fw-bold: 700;
 
-  /* ---------------- 融合字阶（字号 / 行高，全部随 font-scale） ---------------- */
-  --ink-fs-display-xl: calc(32px * var(--ink-font-scale));   --ink-lh-display-xl: calc(40px * var(--ink-font-scale));
-  --ink-fs-metric-lg: calc(24px * var(--ink-font-scale));     --ink-lh-metric-lg: calc(32px * var(--ink-font-scale));
-  --ink-fs-metric: calc(20px * var(--ink-font-scale));        --ink-lh-metric: calc(26px * var(--ink-font-scale));
-  --ink-fs-display-l: calc(18px * var(--ink-font-scale));     --ink-lh-display-l: calc(24px * var(--ink-font-scale));
-  --ink-fs-title-page: calc(20px * var(--ink-font-scale));    --ink-lh-title-page: calc(26px * var(--ink-font-scale));
-  --ink-fs-title-section: calc(16px * var(--ink-font-scale)); --ink-lh-title-section: calc(22px * var(--ink-font-scale));
-  --ink-fs-num: calc(16px * var(--ink-font-scale));           --ink-lh-num: calc(20px * var(--ink-font-scale));
-  --ink-fs-body: calc(14px * var(--ink-font-scale));          --ink-lh-body: calc(20px * var(--ink-font-scale));
-  --ink-fs-body-lg: calc(15px * var(--ink-font-scale));       --ink-lh-body-lg: calc(19px * var(--ink-font-scale));
-  --ink-fs-control: calc(13px * var(--ink-font-scale));       --ink-lh-control: calc(18px * var(--ink-font-scale));
-  --ink-fs-caption: calc(12px * var(--ink-font-scale));       --ink-lh-caption: calc(16px * var(--ink-font-scale));
-  --ink-fs-micro: calc(11px * var(--ink-font-scale));         --ink-lh-micro: calc(14px * var(--ink-font-scale));
+  /* ---------------- 记账字阶（2.1.0）：字号 = 逻辑 px × font-scale（只乘一次）；行高 = 无单位倍数 ---------------- */
+  /* 12 组向后兼容字阶变量（--ink-lh-* 全部为无单位倍数） */
+  --ink-fs-display-xl: calc(34px * var(--ink-font-scale));
+  --ink-lh-display-xl: 1.25;
+
+  --ink-fs-metric-lg: calc(24px * var(--ink-font-scale));
+  --ink-lh-metric-lg: 1.25;
+
+  --ink-fs-metric: calc(20px * var(--ink-font-scale));
+  --ink-lh-metric: 1.25;
+
+  --ink-fs-display-l: calc(18px * var(--ink-font-scale));
+  --ink-lh-display-l: 1.25;
+
+  --ink-fs-title-page: calc(18px * var(--ink-font-scale));
+  --ink-lh-title-page: 1.3;
+
+  --ink-fs-title-section: calc(16px * var(--ink-font-scale));
+  --ink-lh-title-section: 1.25;
+
+  --ink-fs-num: calc(16px * var(--ink-font-scale));
+  --ink-lh-num: 1.25;
+
+  --ink-fs-body: calc(14px * var(--ink-font-scale));
+  --ink-lh-body: 1.25;
+
+  --ink-fs-body-lg: calc(15px * var(--ink-font-scale));
+  --ink-lh-body-lg: 1.28;
+
+  --ink-fs-control: calc(13px * var(--ink-font-scale));
+  --ink-lh-control: 1.25;
+
+  --ink-fs-caption: calc(12px * var(--ink-font-scale));
+  --ink-lh-caption: 1.25;
+
+  --ink-fs-micro: calc(11px * var(--ink-font-scale));
+  --ink-lh-micro: 1.25;
+
+  /* 新增语义标题 / 输入 / 弹窗正文 / 短标签令牌 */
+  --ink-fs-title-root: calc(23px * var(--ink-font-scale));
+  --ink-lh-title-root: 1.3;
+
+  --ink-fs-title-lg: var(--ink-fs-title-page);
+  --ink-lh-title-lg: var(--ink-lh-title-page);
+
+  --ink-fs-title-card: var(--ink-fs-title-section);
+  --ink-lh-title-card: var(--ink-lh-title-section);
+
+  --ink-fs-title-md: var(--ink-fs-body-lg);
+  --ink-lh-title-md: 1.25;
+
+  --ink-fs-input: var(--ink-fs-body);
+  --ink-lh-input: var(--ink-lh-body);
+
+  --ink-fs-dialog-body: var(--ink-fs-body);
+  --ink-lh-dialog-body: 1.6;
+
+  --ink-fs-tag: calc(10px * var(--ink-font-scale));
+  --ink-lh-tag: 1.2;
+
+  /* 按钮文字三档：字号、行高；字重在按钮尺寸类中引用 --ink-fw-* */
+  --ink-fs-btn-lg: calc(13px * var(--ink-font-scale));
+  --ink-lh-btn-lg: 1.25;
+
+  --ink-fs-btn-md: calc(13px * var(--ink-font-scale));
+  --ink-lh-btn-md: 1.25;
+
+  --ink-fs-btn-sm: calc(12px * var(--ink-font-scale));
+  --ink-lh-btn-sm: 1.25;
+
+  /* 底部导航标签：保留 11px 下限与 1.2 上限的 clamp（11～13.2px） */
   --ink-fs-nav-label: calc(11px * clamp(1, var(--ink-font-scale), 1.2));
 
   /* ---------------- 间距与语义 gutter ---------------- */

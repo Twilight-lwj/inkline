@@ -1,5 +1,44 @@
 # 更新日志
 
+## 2.1.0 - 2026-12-31
+
+记账字阶（标题 / 正文 / 列表 / 金额）与按钮三档尺寸×颜色正交、场景规范落地版。纯 CSS/令牌/文档/演示页与验收脚本更新，JS API 签名不变；包含多项**视觉可见变更（Breaking Visual）**，升级前请阅读下方迁移说明。
+
+### Breaking / 视觉可见变更（字阶与基座）
+
+- **根字号解耦（Breaking）**：`html { font-size: var(--ink-fs-body); }`（旧为 `14px × font-scale`）改为 `html { font-size: 100%; -webkit-text-size-adjust: 100%; }`。外部业务 `1rem` 基准从 14px（且随 `--ink-font-scale` 缩放）恢复为浏览器默认 **16px**（标准设置下），不再随显示缩放漂移；库内组件全部使用 px 与 `--ink-fs-*` / `--ink-lh-*`，不受影响。外部若按 1rem=14px 写尺寸请改用 px 或 `--ink-fs-*`。
+- **行高全部改为无单位倍数**：所有 `--ink-lh-*` 由 `calc(Npx * var(--ink-font-scale))` 改为纯数字（`1.25` 为主，`title-page/title-root` 为 `1.3`，`body-lg` 为 `1.28`，`tag` 为 `1.2`，`dialog-body` 为 `1.6`），行盒随元素自身计算字号伸缩，不再固定 px 或被二次乘 scale。14px 正文行盒由 20px 变为 **17.5px**（`body` 1.43 → 1.25），15px `body-lg` 行盒由 19px 微调为 19.2px（1.28）。
+- **`title-page` 20 → 18**：`.ink-title-page` 与 `--ink-fs-title-page` 从 `20 / 26px` 改为 **18×scale / 1.3 / w600**（对齐带返回页头与 Material 3 AppBar `titleLarge` 18 w600）；一级无返回大页头请改用新增的 `.ink-title-root`（23×scale / 1.3 / w600）。`.ink-sheet__title` 解耦改引 `title-section`，固定为 **16×scale / 1.25 / w600**，不再跟随页头变 18。
+- **字重分工收敛，常规标题与金额不再默认 w700**：`.ink-display-xl` 与 `.ink-display-l` 由 w700 改为 **w600**；`.ink-micro` 由 **w600 降为 w400**（对齐元信息/菜单副标），`--ink-lh-micro` 1.25；`.ink-num` / 金额字距由 `-.015em` 归零，`display-*` 的 `-.01em` 与 `micro` 的 `.01em` 一并移除，**所有角色类 `letter-spacing: 0`**（金额保留 `font-variant-numeric: tabular-nums`）。`--ink-fw-bold`（700）变量保留兼容，但仅留给显式业务覆写或营销局部标题（演示 `.hero h1` 已解耦为局部 `32px×scale / 1.25 / w700 / ls 0`）。
+- **默认颜色补全**：`.ink-caption` 默认文字色明确为 `--ink-text-secondary`，`.ink-micro` 默认 `--ink-text-tertiary`，其余标题/正文/金额类默认 `--ink-text-primary`；后置的 `.ink-muted` / `.ink-secondary` / `.ink-income` / `.ink-expense` 与内联样式仍可正常覆盖。
+
+### 新增字阶令牌与角色类
+
+- **12 个旧类与 12 组 `--ink-fs-*` / `--ink-lh-*` 变量名全部保留**（改值不删名）；新增语义别名与基础令牌：`--ink-fs/lh-title-root`（23/1.3）、`title-lg`（映射 `title-page`）、`title-card`（映射 `title-section`）、`title-md`（fs 映射 `body-lg`、lh 1.25）、`input`（映射 `body`）、`dialog-body`（fs 映射 `body`、lh 1.6）、`tag`（`10px×scale / 1.2`），以及按钮文字令牌 `--ink-fs-btn-lg/md/sm`（13/13/12 × scale）与 `--ink-lh-btn-lg/md/sm`（均 1.25）。底部导航 `--ink-fs-nav-label` 的 `calc(11px * clamp(1, var(--ink-font-scale), 1.2))` 公式保持不变。
+- **新增 9 个基础语义角色类 + 修饰类**：`.ink-title-root`、`.ink-title-lg`、`.ink-title-card`、`.ink-title-md`、`.ink-list-title`（14/500/1.3）、`.ink-input-text`、`.ink-amount`（16/600/1.25 tabular，配 `--md` 18 / `--lg` 24 / `--hero` 34 修饰与 `<small>` 货币符号 0.75em/0.6em w400）、`.ink-dialog-body`（14/400/1.6 secondary）、`.ink-tag`（10/400/1.2 tertiary），以及修饰类 `.ink-list-title--compact`（13）、`.ink-input-text--compact`（12）。组合 `ink-amount ink-income` / `ink-expense` 自动着收支色。
+- **组件内部文字同步**：`.ink-kpi__val`（24/1.25/600/tabular/ls 0，内部 `small` 为 0.6em w400）、`.ink-seg__btn`（13/1.25、未选 **w400**、选中 **w500**）、`.ink-input input`（14/1.25/400）、`.ink-badge`（10/1.2，字重保留 500）、`.ink-list__title`（14/500/1.3）、`.ink-tile dd`（18/1.25/600/ls 0）、`.ink-sheet__title`（16/1.25/600）、`.ink-scale-btn`（lh 1.25）。`.ink-pill` / `.ink-state` 保留 11px w600 小胶囊强调样式；纸张 `--ink-paper-font-size: 24px` 与导航缩放公式均不变。
+
+### Breaking / 视觉变更与新增：按钮三档几何 × 颜色正交
+
+- **尺寸与颜色完全正交**：`.ink-btn--solid / --primary / --ghost / --danger` 只改背景/描边/文字色，不再修改字号、字重、行高、padding 或高度。
+  - **`--solid` 默认文字 Breaking**：单独 `class="ink-btn ink-btn--solid"` 从旧版 **14px×scale / w600** 改为中档 **13px×scale / w500 / lh 1.25**（对齐 `BeeDialog` FilledButton 13/500）；配 `--lg` 为 **13/600**，配 `--sm` 为 **12/500**。
+  - **中按钮（默认 `.ink-btn`，不写尺寸类）**：`min-height: max(var(--ink-hit), var(--ink-h-lg))`（≥44，uiComp=1 时 `max(44px, 44×scale)`）、`min-width: 0`、`padding: 8px 16px`（原 8px 14px 调整）、r14（`--ink-r-md`）、图标 16×16、gap 6、`white-space: normal; overflow-wrap: anywhere`（原 nowrap 改弹性换行）、w500。
+  - **大按钮 `.ink-btn--lg`（新增尺寸类）**：`min-height: max(48px, var(--ink-h-xl))`（基准 ≥48px（`max(48px, 48×ui-scale)`，不会被设备补偿压回 44），1.0x 在 390px dpr=1/3 及任意 uiComp 下均 ≥48px；uiComp=1 时 1.32× **63.36px**、1.5× **72px**）、非 block `min-width: 120px`（`max-width: 100%`）、`padding: 10px 20px`、r14、图标 18×18、gap 8、文字 **13/600/1.25**。
+  - **小按钮 `.ink-btn--sm` Breaking**：从旧版「视觉壳也是 44 高（`min-height: var(--ink-hit)`）、字号 caption 12」改为**真实视觉壳 `min-height: 34px`（不乘 ui-scale）、`min-width: 36px`、`padding: 6px 10px`、r10、图标 14、gap 4、字号 `--ink-fs-btn-sm`（12×scale）/ lh 1.25 / w500**；通过 `.ink-btn.ink-btn--sm::before` 居中透明伪元素把**有效点击热区扩到 `max(真实盒, 44×44)`**，不占布局、不增 Tab 停靠。1.5× 字号下视觉壳自然撑高到 36.5px 而热区仍 ≥44。
+  - **`.ink-btn--ghost` 删除旧 `padding-left/right: 10px` 覆写**，水平 padding 跟随尺寸档（中 16 / 大 20 / 小 10）。
+  - **`.ink-btn--icon` 固定独立 44×44**：补齐 `max-width/max-height: 44px`、`gap: 0` 与 `.ink-btn.ink-btn--icon` 完整覆盖，保持单独或叠加 `.ink-btn` 均为 44×44 圆钮；不与 `--lg` / `--sm` 组合。`.ink-btn--block` 增加 `min-width: 0`，窄容器不被 lg 的 120px 最小宽撑破。补齐 `:not([aria-disabled="true"])` 的 hover 排除与 `.ink-btn:focus-visible { z-index: 1 }`；保留原有 `:active` 按压、`disabled` 配色、`prefers-reduced-motion` transform 归零规则。同时写 `--lg --sm` 时 CSS 确定性以后声明的 `--sm` 生效（业务仍不应混写）。
+- **新增按钮容器辅助类**：`.ink-btn-group`（`flex-wrap: wrap; align-items: center; gap: 10px 8px`——横 8 防最小 36 宽小按钮左右 4px 热区外扩重叠、纵 10 防 34 壳上下各 5px 外扩重叠）、`.ink-dialog-actions`（等宽等高 stretch、gap 8，修饰 `--stack` 纵向等宽）与 `.ink-cta-bar`（SafeArea 底栏槽位，修饰 `--pair` 双中按钮等宽 gap 10）。
+
+### 文档与演示页更新
+
+- **`docs/typography.md` 全面重写**：移除根字号 14px 耦合描述，新增「标题用多大、内容用多大」速查总表（含 CSS 类、令牌、颜色变量与记账源码出处）、12 旧类+9 新类完整对照表、字重四档分工与行高倍数化/字距归零原理、0.70–0.79 低缩放关键文字升档规则，并同步按钮/输入/分段/纸张在第 5–7 节的真实缩放行为。
+- **`docs/components.md` 第 2 节扩写为完整按钮规范**：尺寸×颜色正交矩阵、三档精确几何表与 0.8/1.32/1.5 缩放基准、大按钮 6 场景 / 中按钮 7 主场 / 小按钮 7 场景与五问决策树、同组同档与中文 LTR 取消左确认右（源码 `BeeDialog` 顺序核实）、一屏最多 1 个 `--solid`、危险操作入口/执行分离与二次确认防误触、34 视觉壳伪元素扩热区公式与 8/10 间距推导、`overflow-x:auto` 隐式裁切及 `.ink-hit-target` / `.ink-hit-expand` 边界、正确 HTML 示例与注释错误示范；同步修正分段 400/500、badge 10/1.2、磁贴 dd 18 w600、KPI 数值规格。
+- **`README.md` 与 `CHANGELOG.md`**：README 特性、快速开始按钮/金额示例与令牌速查更新至 2.1.0；新增本版本完整变更与迁移说明。
+- **`index.html` 演示页**：
+  - 字阶速览改为「12 个兼容类 + 9 个语义角色类」，更新全部旧 `32/40`、`20/26`、`w700` 等硬编码文案与字重 pill，新增 `title-root` 23、带返回 `title-page` 18、列表 `ink-list-title` + `ink-amount` 真实账单行、三档按钮文字并排样张等；字阶角色 Tab 补齐 9 个新语义类演示行。营销 `.hero h1` 与金额 `display-xl` 解耦。
+  - 按钮演示区新增 **`#btn-size-guide`「按钮尺寸与使用场景」**：三档实物卡（含 1.0x 基准规格与 `[data-btn-metrics]` 实时实测标注：视觉宽高、字号/字重、有效热区尺寸，随 `inkline:scale` 在 2 帧内自动刷新）、4 组 DO 真实场景缩略模拟（表单通栏大提交、弹窗中按钮双键、卡片头小按钮、列表兄弟节点小按钮）与 3 组不可交互 DON'T 模型（`<span>` + `inert` + `aria-hidden` + 红虚框外观展示）；小按钮演示行改用 `.ink-btn-group`。原按钮颜色矩阵保留并微调标注为「颜色填充与尺寸正交 · solid 不改字号」。演示专用样式与脚本位于独立 `<style id="btn-phase2-demo-style">` 与 `<script id="btn-phase2-demo-metrics">` 中，不被 `sync_index.py` 重写，内联三件套仍经脚本同步并通过 `--check`。
+- **自动化验收**：更新原 30 项回归脚本对小按钮伪元素热区的断言口径（有效热区 `max(真实盒, 44)` 与视觉壳规格断言）；新增 30 组字阶与按钮 Playwright 实测脚本（覆盖三档精确 computed 几何/字号/字重/行高/字距、小按钮伪元素外扩区 `elementFromPoint` 与真实鼠标点击触发、相邻热区零重叠、全颜色正交、缩放 0.8/1.32/1.5 在 390/1280/320px 无横向溢出、Light/Dark 对比度与全 28 色 solid 前景检查、全程 0 console error / 0 pageerror / 0 外部请求）。
+
 ## 2.0.1 - 2026-12-31
 
 ### 修复与调整

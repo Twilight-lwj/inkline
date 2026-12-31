@@ -6,7 +6,7 @@
 
 /* ---------------- 基座与页面让位 ---------------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { font-size: var(--ink-fs-body); -webkit-text-size-adjust: 100%; }
+html { font-size: 100%; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   font-family: var(--ink-font-interface);
@@ -28,19 +28,212 @@ a:active { color: var(--ink-link-active); }
 [hidden] { display: none !important; }
 .ink-page { padding-left: var(--ink-page-gutter); padding-right: var(--ink-page-gutter); }
 
-/* ---------------- 字阶角色（11 + 1） ---------------- */
-.ink-display-xl { font-family: var(--ink-font-metric); font-size: var(--ink-fs-display-xl); line-height: var(--ink-lh-display-xl); font-weight: var(--ink-fw-bold); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.ink-metric-lg { font-family: var(--ink-font-metric); font-size: var(--ink-fs-metric-lg); line-height: var(--ink-lh-metric-lg); font-weight: var(--ink-fw-semibold); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.ink-metric { font-family: var(--ink-font-metric); font-size: var(--ink-fs-metric); line-height: var(--ink-lh-metric); font-weight: var(--ink-fw-semibold); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.ink-display-l { font-family: var(--ink-font-metric); font-size: var(--ink-fs-display-l); line-height: var(--ink-lh-display-l); font-weight: var(--ink-fw-bold); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.ink-title-page { font-family: var(--ink-font-interface); font-size: var(--ink-fs-title-page); line-height: var(--ink-lh-title-page); font-weight: var(--ink-fw-semibold); letter-spacing: 0; }
-.ink-title-section { font-family: var(--ink-font-interface); font-size: var(--ink-fs-title-section); line-height: var(--ink-lh-title-section); font-weight: var(--ink-fw-semibold); letter-spacing: 0; }
-.ink-num { font-family: var(--ink-font-metric); font-size: var(--ink-fs-num); line-height: var(--ink-lh-num); font-weight: var(--ink-fw-semibold); letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
-.ink-body { font-family: var(--ink-font-interface); font-size: var(--ink-fs-body); line-height: var(--ink-lh-body); font-weight: var(--ink-fw-regular); letter-spacing: 0; }
-.ink-body-lg { font-family: var(--ink-font-interface); font-size: var(--ink-fs-body-lg); line-height: var(--ink-lh-body-lg); font-weight: var(--ink-fw-regular); letter-spacing: 0; }
-.ink-control { font-family: var(--ink-font-interface); font-size: var(--ink-fs-control); line-height: var(--ink-lh-control); font-weight: var(--ink-fw-semibold); letter-spacing: 0; }
-.ink-caption { font-family: var(--ink-font-interface); font-size: var(--ink-fs-caption); line-height: var(--ink-lh-caption); font-weight: var(--ink-fw-regular); letter-spacing: 0; }
-.ink-micro { font-family: var(--ink-font-interface); font-size: var(--ink-fs-micro); line-height: var(--ink-lh-micro); font-weight: var(--ink-fw-semibold); letter-spacing: .01em; }
+/* ---------------- 字阶角色（12 个兼容类 + 9 个记账语义类） ---------------- */
+.ink-display-xl {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-display-xl);
+  line-height: var(--ink-lh-display-xl);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-metric-lg {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-metric-lg);
+  line-height: var(--ink-lh-metric-lg);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-metric {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-metric);
+  line-height: var(--ink-lh-metric);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-display-l {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-display-l);
+  line-height: var(--ink-lh-display-l);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-title-page {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-page);
+  line-height: var(--ink-lh-title-page);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-title-section {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-section);
+  line-height: var(--ink-lh-title-section);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-num {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-num);
+  line-height: var(--ink-lh-num);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-body-lg {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-body-lg);
+  line-height: var(--ink-lh-body-lg);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-body {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-body);
+  line-height: var(--ink-lh-body);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-control {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-control);
+  line-height: var(--ink-lh-control);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-caption {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-caption);
+  line-height: var(--ink-lh-caption);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-secondary);
+}
+.ink-micro {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-micro);
+  line-height: var(--ink-lh-micro);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-tertiary);
+}
+
+/* 新增：标题细分角色 */
+.ink-title-root {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-root);
+  line-height: var(--ink-lh-title-root);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-title-lg {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-lg);
+  line-height: var(--ink-lh-title-lg);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-title-card {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-card);
+  line-height: var(--ink-lh-title-card);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-title-md {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-md);
+  line-height: var(--ink-lh-title-md);
+  font-weight: var(--ink-fw-medium);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+
+/* 新增：列表、输入、金额、弹窗正文、短标签 */
+.ink-list-title {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-body);
+  line-height: 1.3;
+  font-weight: var(--ink-fw-medium);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-list-title--compact {
+  font-size: var(--ink-fs-control);
+}
+.ink-input-text {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-input);
+  line-height: var(--ink-lh-input);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-input-text--compact {
+  font-size: var(--ink-fs-caption);
+  line-height: var(--ink-lh-caption);
+}
+.ink-amount {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-num);
+  line-height: var(--ink-lh-num);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-amount--md {
+  font-size: var(--ink-fs-display-l);
+  line-height: var(--ink-lh-display-l);
+}
+.ink-amount--lg {
+  font-size: var(--ink-fs-metric-lg);
+  line-height: var(--ink-lh-metric-lg);
+}
+.ink-amount--hero {
+  font-size: var(--ink-fs-display-xl);
+  line-height: var(--ink-lh-display-xl);
+}
+.ink-amount small {
+  font-size: .75em;
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+}
+.ink-amount--hero small, .ink-amount--lg small {
+  font-size: .6em;
+}
+.ink-dialog-body {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-dialog-body);
+  line-height: var(--ink-lh-dialog-body);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-secondary);
+}
+.ink-tag {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-tag);
+  line-height: var(--ink-lh-tag);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-tertiary);
+}
 .ink-muted { color: var(--ink-text-tertiary); }
 .ink-secondary { color: var(--ink-text-secondary); }
 .ink-mono { font-family: var(--ink-font-mono); font-size: var(--ink-fs-caption); line-height: var(--ink-lh-caption); }
@@ -79,39 +272,178 @@ button.ink-kpi__label { min-height: var(--ink-hit); }
 .ink-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ink-card-gap); }
 @media (min-width: 720px) { .ink-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* ---------------- 按钮 ---------------- */
+/* ---------------- 按钮（尺寸 × 颜色正交；记账字阶 + Phase 2 几何） ---------------- */
 .ink-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: auto; min-height: max(var(--ink-hit), var(--ink-h-lg));
-  padding: 8px 14px; border: 1px solid var(--ink-btn-line); border-radius: var(--ink-r-md);
-  background: var(--ink-btn-bg); color: var(--ink-text-primary);
-  font-family: var(--ink-font-interface); font-size: var(--ink-fs-control); line-height: var(--ink-lh-control);
-  font-weight: var(--ink-fw-semibold); letter-spacing: 0; white-space: nowrap; cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: max(var(--ink-hit), var(--ink-h-lg));
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid var(--ink-btn-line);
+  border-radius: var(--ink-r-md);
+  background: var(--ink-btn-bg);
+  color: var(--ink-text-primary);
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-btn-md);
+  line-height: var(--ink-lh-btn-md);
+  font-weight: var(--ink-fw-medium);
+  letter-spacing: 0;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  cursor: pointer;
+  overflow: visible; /* 禁止在小按钮上改成 hidden/clip，否则会裁掉扩热区伪元素 */
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--ink-mo-color) var(--ink-ease), border-color var(--ink-mo-color) var(--ink-ease), color var(--ink-mo-color) var(--ink-ease), transform var(--ink-mo-press) var(--ink-ease);
+  transition: background-color var(--ink-mo-color) var(--ink-ease),
+              border-color var(--ink-mo-color) var(--ink-ease),
+              color var(--ink-mo-color) var(--ink-ease),
+              transform var(--ink-mo-press) var(--ink-ease);
 }
-.ink-btn svg { width: 16px; height: 16px; flex: none; display: block; }
-.ink-btn:active { background: var(--ink-pressed); transform: scale(var(--ink-press-scale)); }
-.ink-btn--primary { background: var(--ink-accent-soft); border-color: var(--ink-accent-soft-line); color: var(--ink-accent-text); }
-.ink-btn--primary:active { background: rgba(var(--ink-accent-rgb), .20); }
-.ink-btn--solid { background: var(--ink-accent); border-color: transparent; color: var(--ink-on-accent); font-size: calc(14px * var(--ink-font-scale)); font-weight: var(--ink-fw-semibold); }
-.ink-btn--solid:active { background: var(--ink-accent-pressed); }
-.ink-btn--ghost { border-color: transparent; background: transparent; color: var(--ink-accent-text); padding-left: 10px; padding-right: 10px; }
-.ink-btn--ghost:active { background: var(--ink-pressed); }
-.ink-btn--danger { background: var(--ink-danger-soft); border-color: transparent; color: var(--ink-danger-ink); }
-.ink-btn--sm { min-height: var(--ink-hit); padding: 6px 12px; font-size: var(--ink-fs-caption); border-radius: var(--ink-r-sm); }
-.ink-btn--icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid transparent; border-radius: var(--ink-r-full); background: transparent; color: var(--ink-text-secondary); cursor: pointer; flex: none; }
-.ink-btn.ink-btn--icon { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+.ink-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: block;
+}
+.ink-btn__label { min-width: 0; }
+.ink-btn:focus-visible { z-index: 1; } /* 扩热区兄弟相邻时，焦点环不被后一个按钮压住 */
+
+/* 颜色/填充语义类：禁止在这里写 font-size / font-weight / line-height / height / padding / radius */
+.ink-btn--primary {
+  background: var(--ink-accent-soft);
+  border-color: var(--ink-accent-soft-line);
+  color: var(--ink-accent-text);
+}
+.ink-btn--solid {
+  background: var(--ink-accent);
+  border-color: transparent;
+  color: var(--ink-on-accent);
+}
+.ink-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-accent-text);
+}
+.ink-btn--danger {
+  background: var(--ink-danger-soft);
+  border-color: transparent;
+  color: var(--ink-danger-ink);
+}
+
+/* 尺寸修饰类：排在颜色类之后，保证几何只由尺寸档决定（覆盖 ghost 等任何历史 padding） */
+.ink-btn--lg {
+  /* 基准 ≥48px：不被低 DPR/设备补偿（uiComp<1）压回中按钮 44px，仍随 ui-scale 放大 */
+  min-height: max(48px, var(--ink-h-xl));
+  min-width: 120px;
+  padding: 10px 20px;
+  gap: 8px;
+  border-radius: var(--ink-r-md);
+  font-size: var(--ink-fs-btn-lg);
+  line-height: var(--ink-lh-btn-lg);
+  font-weight: var(--ink-fw-semibold);
+}
+.ink-btn--lg svg { width: 18px; height: 18px; }
+
+.ink-btn--sm {
+  min-height: 34px; /* 视觉壳：对齐 BeeButton(dense:true) 的 34 */
+  min-width: 36px;  /* 单侧横向最多外扩 (44-36)/2 = 4px，配合 column-gap≥8 保证热区不重叠 */
+  padding: 6px 10px;
+  gap: 4px;
+  border-radius: var(--ink-r-sm);
+  font-size: var(--ink-fs-btn-sm);
+  line-height: var(--ink-lh-btn-sm);
+  font-weight: var(--ink-fw-medium);
+}
+.ink-btn--sm svg { width: 14px; height: 14px; }
+
+/* 小按钮 44×44 透明点击热区：不占布局空间；双类特异性高于文件后部 .ink-hit-expand::before */
+.ink-btn.ink-btn--sm::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--ink-hit));
+  height: max(100%, var(--ink-hit));
+  transform: translate(-50%, -50%);
+  background: transparent;
+  pointer-events: auto;
+  z-index: 0;
+}
+.ink-btn--sm > * {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 纯图标独立形态：固定 44×44，禁止与 --lg / --sm 组合；双类写法兼容单独使用或叠加 .ink-btn */
+.ink-btn--icon,
+.ink-btn.ink-btn--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 44px;
+  min-width: 44px;
+  max-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ink-r-full);
+  background: transparent;
+  color: var(--ink-text-secondary);
+  cursor: pointer;
+  flex: none;
+}
 .ink-btn--icon svg { width: 20px; height: 20px; display: block; }
-.ink-btn--icon:active { background: var(--ink-pressed); }
-.ink-btn--block { width: 100%; }
-.ink-btn:disabled, .ink-btn[aria-disabled="true"] { background: var(--ink-btn-off-bg); border-color: transparent; color: var(--ink-btn-off-ink); cursor: default; transform: none; }
-@media (hover: hover) and (pointer: fine) {
-  .ink-btn:not(:disabled):not(.ink-btn--primary):not(.ink-btn--solid):not(.ink-btn--danger):hover { background: var(--ink-fill); }
-  .ink-btn--primary:not(:disabled):hover { border-color: var(--ink-accent-text); }
-  .ink-btn--solid:not(:disabled):hover { background: var(--ink-accent-hover); }
-  .ink-btn--ghost:hover, .ink-btn--icon:hover { background: var(--ink-fill); }
+
+/* 宽度工具类放在尺寸类之后：block 在窄容器内不被 lg 的 120 min-width 撑破 */
+.ink-btn--block { width: 100%; min-width: 0; }
+
+/* 状态与反馈：只改状态色/变换，不改字号字重 */
+.ink-btn:active { background: var(--ink-pressed); transform: scale(var(--ink-press-scale)); }
+.ink-btn--primary:active { background: rgba(var(--ink-accent-rgb), .20); }
+.ink-btn--solid:active { background: var(--ink-accent-pressed); }
+.ink-btn--ghost:active, .ink-btn--icon:active { background: var(--ink-pressed); }
+.ink-btn:disabled,
+.ink-btn[aria-disabled="true"] {
+  background: var(--ink-btn-off-bg);
+  border-color: transparent;
+  color: var(--ink-btn-off-ink);
+  cursor: default;
+  transform: none;
 }
+@media (hover: hover) and (pointer: fine) {
+  .ink-btn:not(:disabled):not([aria-disabled="true"]):not(.ink-btn--primary):not(.ink-btn--solid):not(.ink-btn--danger):not(.ink-btn--ghost):not(.ink-btn--icon):hover {
+    background: var(--ink-fill);
+  }
+  .ink-btn--primary:not(:disabled):not([aria-disabled="true"]):hover { border-color: var(--ink-accent-text); }
+  .ink-btn--solid:not(:disabled):not([aria-disabled="true"]):hover { background: var(--ink-accent-hover); }
+  .ink-btn--ghost:not(:disabled):not([aria-disabled="true"]):hover,
+  .ink-btn--icon:not(:disabled):hover { background: var(--ink-fill); }
+}
+
+/* 按钮容器辅助类：间距与热区配套 */
+.ink-btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; }
+.ink-dialog-actions { display: flex; align-items: stretch; gap: 8px; margin-top: 16px; }
+.ink-dialog-actions > .ink-btn { flex: 1 1 0; min-width: 0; }
+.ink-dialog-actions--stack { flex-direction: column; }
+.ink-dialog-actions--stack > .ink-btn { flex: none; width: 100%; }
+.ink-cta-bar {
+  padding: 8px 17px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--ink-surface);
+}
+.ink-cta-bar--pair { display: flex; align-items: stretch; gap: 10px; }
+.ink-cta-bar--pair > .ink-btn { flex: 1 1 0; min-width: 0; }
 
 /* ---------------- 分段控件 ---------------- */
 .ink-seg { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 4px; border-radius: var(--ink-r-md); background: var(--ink-surface-alt); }
@@ -398,4 +730,65 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
   .ink-mask, .ink-sheet, .ink-toast { transition-duration: 0ms !important; transition-delay: 0ms !important; }
   .ink-sheet { transform: none !important; }
   .ink-btn, .ink-btn:active, .ink-dock-item:active svg { transform: none; }
+}
+
+/* ---------------- 记账字阶组件内同步（文字属性覆盖，不改几何；按钮字体由按钮主块唯一控制） ---------------- */
+.ink-kpi__val {
+  font-size: var(--ink-fs-metric-lg);
+  line-height: var(--ink-lh-metric-lg);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ink-kpi__val small {
+  font-size: .6em;
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+}
+
+.ink-seg__btn {
+  font-size: var(--ink-fs-control);
+  line-height: var(--ink-lh-control);
+  font-weight: var(--ink-fw-regular);
+}
+.ink-seg__btn[aria-pressed="true"], .ink-seg__btn.is-on {
+  font-weight: var(--ink-fw-medium);
+}
+
+.ink-input input {
+  font-size: var(--ink-fs-input);
+  line-height: var(--ink-lh-input);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+}
+
+.ink-badge {
+  font-size: var(--ink-fs-tag);
+  line-height: var(--ink-lh-tag);
+}
+
+.ink-list__title {
+  font-size: var(--ink-fs-body);
+  line-height: 1.3;
+  font-weight: var(--ink-fw-medium);
+  letter-spacing: 0;
+}
+
+.ink-tile dd {
+  font-size: var(--ink-fs-display-l);
+  line-height: var(--ink-lh-display-l);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ink-sheet__title {
+  font-size: var(--ink-fs-title-section);
+  line-height: var(--ink-lh-title-section);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+}
+
+.ink-scale-btn {
+  line-height: var(--ink-lh-caption);
 }

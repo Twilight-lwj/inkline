@@ -34,19 +34,77 @@
   --ink-fw-semibold: 600;
   --ink-fw-bold: 700;
 
-  /* ---------------- 融合字阶（字号 / 行高，全部随 font-scale） ---------------- */
-  --ink-fs-display-xl: calc(32px * var(--ink-font-scale));   --ink-lh-display-xl: calc(40px * var(--ink-font-scale));
-  --ink-fs-metric-lg: calc(24px * var(--ink-font-scale));     --ink-lh-metric-lg: calc(32px * var(--ink-font-scale));
-  --ink-fs-metric: calc(20px * var(--ink-font-scale));        --ink-lh-metric: calc(26px * var(--ink-font-scale));
-  --ink-fs-display-l: calc(18px * var(--ink-font-scale));     --ink-lh-display-l: calc(24px * var(--ink-font-scale));
-  --ink-fs-title-page: calc(20px * var(--ink-font-scale));    --ink-lh-title-page: calc(26px * var(--ink-font-scale));
-  --ink-fs-title-section: calc(16px * var(--ink-font-scale)); --ink-lh-title-section: calc(22px * var(--ink-font-scale));
-  --ink-fs-num: calc(16px * var(--ink-font-scale));           --ink-lh-num: calc(20px * var(--ink-font-scale));
-  --ink-fs-body: calc(14px * var(--ink-font-scale));          --ink-lh-body: calc(20px * var(--ink-font-scale));
-  --ink-fs-body-lg: calc(15px * var(--ink-font-scale));       --ink-lh-body-lg: calc(19px * var(--ink-font-scale));
-  --ink-fs-control: calc(13px * var(--ink-font-scale));       --ink-lh-control: calc(18px * var(--ink-font-scale));
-  --ink-fs-caption: calc(12px * var(--ink-font-scale));       --ink-lh-caption: calc(16px * var(--ink-font-scale));
-  --ink-fs-micro: calc(11px * var(--ink-font-scale));         --ink-lh-micro: calc(14px * var(--ink-font-scale));
+  /* ---------------- 记账字阶（2.1.0）：字号 = 逻辑 px × font-scale（只乘一次）；行高 = 无单位倍数 ---------------- */
+  /* 12 组向后兼容字阶变量（--ink-lh-* 全部为无单位倍数） */
+  --ink-fs-display-xl: calc(34px * var(--ink-font-scale));
+  --ink-lh-display-xl: 1.25;
+
+  --ink-fs-metric-lg: calc(24px * var(--ink-font-scale));
+  --ink-lh-metric-lg: 1.25;
+
+  --ink-fs-metric: calc(20px * var(--ink-font-scale));
+  --ink-lh-metric: 1.25;
+
+  --ink-fs-display-l: calc(18px * var(--ink-font-scale));
+  --ink-lh-display-l: 1.25;
+
+  --ink-fs-title-page: calc(18px * var(--ink-font-scale));
+  --ink-lh-title-page: 1.3;
+
+  --ink-fs-title-section: calc(16px * var(--ink-font-scale));
+  --ink-lh-title-section: 1.25;
+
+  --ink-fs-num: calc(16px * var(--ink-font-scale));
+  --ink-lh-num: 1.25;
+
+  --ink-fs-body: calc(14px * var(--ink-font-scale));
+  --ink-lh-body: 1.25;
+
+  --ink-fs-body-lg: calc(15px * var(--ink-font-scale));
+  --ink-lh-body-lg: 1.28;
+
+  --ink-fs-control: calc(13px * var(--ink-font-scale));
+  --ink-lh-control: 1.25;
+
+  --ink-fs-caption: calc(12px * var(--ink-font-scale));
+  --ink-lh-caption: 1.25;
+
+  --ink-fs-micro: calc(11px * var(--ink-font-scale));
+  --ink-lh-micro: 1.25;
+
+  /* 新增语义标题 / 输入 / 弹窗正文 / 短标签令牌 */
+  --ink-fs-title-root: calc(23px * var(--ink-font-scale));
+  --ink-lh-title-root: 1.3;
+
+  --ink-fs-title-lg: var(--ink-fs-title-page);
+  --ink-lh-title-lg: var(--ink-lh-title-page);
+
+  --ink-fs-title-card: var(--ink-fs-title-section);
+  --ink-lh-title-card: var(--ink-lh-title-section);
+
+  --ink-fs-title-md: var(--ink-fs-body-lg);
+  --ink-lh-title-md: 1.25;
+
+  --ink-fs-input: var(--ink-fs-body);
+  --ink-lh-input: var(--ink-lh-body);
+
+  --ink-fs-dialog-body: var(--ink-fs-body);
+  --ink-lh-dialog-body: 1.6;
+
+  --ink-fs-tag: calc(10px * var(--ink-font-scale));
+  --ink-lh-tag: 1.2;
+
+  /* 按钮文字三档：字号、行高；字重在按钮尺寸类中引用 --ink-fw-* */
+  --ink-fs-btn-lg: calc(13px * var(--ink-font-scale));
+  --ink-lh-btn-lg: 1.25;
+
+  --ink-fs-btn-md: calc(13px * var(--ink-font-scale));
+  --ink-lh-btn-md: 1.25;
+
+  --ink-fs-btn-sm: calc(12px * var(--ink-font-scale));
+  --ink-lh-btn-sm: 1.25;
+
+  /* 底部导航标签：保留 11px 下限与 1.2 上限的 clamp（11～13.2px） */
   --ink-fs-nav-label: calc(11px * clamp(1, var(--ink-font-scale), 1.2));
 
   /* ---------------- 间距与语义 gutter ---------------- */
@@ -432,7 +490,7 @@
 
 /* ---------------- 基座与页面让位 ---------------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { font-size: var(--ink-fs-body); -webkit-text-size-adjust: 100%; }
+html { font-size: 100%; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   font-family: var(--ink-font-interface);
@@ -454,19 +512,212 @@ a:active { color: var(--ink-link-active); }
 [hidden] { display: none !important; }
 .ink-page { padding-left: var(--ink-page-gutter); padding-right: var(--ink-page-gutter); }
 
-/* ---------------- 字阶角色（11 + 1） ---------------- */
-.ink-display-xl { font-family: var(--ink-font-metric); font-size: var(--ink-fs-display-xl); line-height: var(--ink-lh-display-xl); font-weight: var(--ink-fw-bold); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.ink-metric-lg { font-family: var(--ink-font-metric); font-size: var(--ink-fs-metric-lg); line-height: var(--ink-lh-metric-lg); font-weight: var(--ink-fw-semibold); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.ink-metric { font-family: var(--ink-font-metric); font-size: var(--ink-fs-metric); line-height: var(--ink-lh-metric); font-weight: var(--ink-fw-semibold); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.ink-display-l { font-family: var(--ink-font-metric); font-size: var(--ink-fs-display-l); line-height: var(--ink-lh-display-l); font-weight: var(--ink-fw-bold); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.ink-title-page { font-family: var(--ink-font-interface); font-size: var(--ink-fs-title-page); line-height: var(--ink-lh-title-page); font-weight: var(--ink-fw-semibold); letter-spacing: 0; }
-.ink-title-section { font-family: var(--ink-font-interface); font-size: var(--ink-fs-title-section); line-height: var(--ink-lh-title-section); font-weight: var(--ink-fw-semibold); letter-spacing: 0; }
-.ink-num { font-family: var(--ink-font-metric); font-size: var(--ink-fs-num); line-height: var(--ink-lh-num); font-weight: var(--ink-fw-semibold); letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
-.ink-body { font-family: var(--ink-font-interface); font-size: var(--ink-fs-body); line-height: var(--ink-lh-body); font-weight: var(--ink-fw-regular); letter-spacing: 0; }
-.ink-body-lg { font-family: var(--ink-font-interface); font-size: var(--ink-fs-body-lg); line-height: var(--ink-lh-body-lg); font-weight: var(--ink-fw-regular); letter-spacing: 0; }
-.ink-control { font-family: var(--ink-font-interface); font-size: var(--ink-fs-control); line-height: var(--ink-lh-control); font-weight: var(--ink-fw-semibold); letter-spacing: 0; }
-.ink-caption { font-family: var(--ink-font-interface); font-size: var(--ink-fs-caption); line-height: var(--ink-lh-caption); font-weight: var(--ink-fw-regular); letter-spacing: 0; }
-.ink-micro { font-family: var(--ink-font-interface); font-size: var(--ink-fs-micro); line-height: var(--ink-lh-micro); font-weight: var(--ink-fw-semibold); letter-spacing: .01em; }
+/* ---------------- 字阶角色（12 个兼容类 + 9 个记账语义类） ---------------- */
+.ink-display-xl {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-display-xl);
+  line-height: var(--ink-lh-display-xl);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-metric-lg {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-metric-lg);
+  line-height: var(--ink-lh-metric-lg);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-metric {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-metric);
+  line-height: var(--ink-lh-metric);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-display-l {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-display-l);
+  line-height: var(--ink-lh-display-l);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-title-page {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-page);
+  line-height: var(--ink-lh-title-page);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-title-section {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-section);
+  line-height: var(--ink-lh-title-section);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-num {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-num);
+  line-height: var(--ink-lh-num);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-body-lg {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-body-lg);
+  line-height: var(--ink-lh-body-lg);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-body {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-body);
+  line-height: var(--ink-lh-body);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-control {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-control);
+  line-height: var(--ink-lh-control);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-caption {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-caption);
+  line-height: var(--ink-lh-caption);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-secondary);
+}
+.ink-micro {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-micro);
+  line-height: var(--ink-lh-micro);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-tertiary);
+}
+
+/* 新增：标题细分角色 */
+.ink-title-root {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-root);
+  line-height: var(--ink-lh-title-root);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-title-lg {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-lg);
+  line-height: var(--ink-lh-title-lg);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-title-card {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-card);
+  line-height: var(--ink-lh-title-card);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-title-md {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-title-md);
+  line-height: var(--ink-lh-title-md);
+  font-weight: var(--ink-fw-medium);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+
+/* 新增：列表、输入、金额、弹窗正文、短标签 */
+.ink-list-title {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-body);
+  line-height: 1.3;
+  font-weight: var(--ink-fw-medium);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-list-title--compact {
+  font-size: var(--ink-fs-control);
+}
+.ink-input-text {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-input);
+  line-height: var(--ink-lh-input);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-primary);
+}
+.ink-input-text--compact {
+  font-size: var(--ink-fs-caption);
+  line-height: var(--ink-lh-caption);
+}
+.ink-amount {
+  font-family: var(--ink-font-metric);
+  font-size: var(--ink-fs-num);
+  line-height: var(--ink-lh-num);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-text-primary);
+}
+.ink-amount--md {
+  font-size: var(--ink-fs-display-l);
+  line-height: var(--ink-lh-display-l);
+}
+.ink-amount--lg {
+  font-size: var(--ink-fs-metric-lg);
+  line-height: var(--ink-lh-metric-lg);
+}
+.ink-amount--hero {
+  font-size: var(--ink-fs-display-xl);
+  line-height: var(--ink-lh-display-xl);
+}
+.ink-amount small {
+  font-size: .75em;
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+}
+.ink-amount--hero small, .ink-amount--lg small {
+  font-size: .6em;
+}
+.ink-dialog-body {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-dialog-body);
+  line-height: var(--ink-lh-dialog-body);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-secondary);
+}
+.ink-tag {
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-tag);
+  line-height: var(--ink-lh-tag);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+  color: var(--ink-text-tertiary);
+}
 .ink-muted { color: var(--ink-text-tertiary); }
 .ink-secondary { color: var(--ink-text-secondary); }
 .ink-mono { font-family: var(--ink-font-mono); font-size: var(--ink-fs-caption); line-height: var(--ink-lh-caption); }
@@ -505,39 +756,178 @@ button.ink-kpi__label { min-height: var(--ink-hit); }
 .ink-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ink-card-gap); }
 @media (min-width: 720px) { .ink-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* ---------------- 按钮 ---------------- */
+/* ---------------- 按钮（尺寸 × 颜色正交；记账字阶 + Phase 2 几何） ---------------- */
 .ink-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: auto; min-height: max(var(--ink-hit), var(--ink-h-lg));
-  padding: 8px 14px; border: 1px solid var(--ink-btn-line); border-radius: var(--ink-r-md);
-  background: var(--ink-btn-bg); color: var(--ink-text-primary);
-  font-family: var(--ink-font-interface); font-size: var(--ink-fs-control); line-height: var(--ink-lh-control);
-  font-weight: var(--ink-fw-semibold); letter-spacing: 0; white-space: nowrap; cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: max(var(--ink-hit), var(--ink-h-lg));
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid var(--ink-btn-line);
+  border-radius: var(--ink-r-md);
+  background: var(--ink-btn-bg);
+  color: var(--ink-text-primary);
+  font-family: var(--ink-font-interface);
+  font-size: var(--ink-fs-btn-md);
+  line-height: var(--ink-lh-btn-md);
+  font-weight: var(--ink-fw-medium);
+  letter-spacing: 0;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  cursor: pointer;
+  overflow: visible; /* 禁止在小按钮上改成 hidden/clip，否则会裁掉扩热区伪元素 */
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--ink-mo-color) var(--ink-ease), border-color var(--ink-mo-color) var(--ink-ease), color var(--ink-mo-color) var(--ink-ease), transform var(--ink-mo-press) var(--ink-ease);
+  transition: background-color var(--ink-mo-color) var(--ink-ease),
+              border-color var(--ink-mo-color) var(--ink-ease),
+              color var(--ink-mo-color) var(--ink-ease),
+              transform var(--ink-mo-press) var(--ink-ease);
 }
-.ink-btn svg { width: 16px; height: 16px; flex: none; display: block; }
-.ink-btn:active { background: var(--ink-pressed); transform: scale(var(--ink-press-scale)); }
-.ink-btn--primary { background: var(--ink-accent-soft); border-color: var(--ink-accent-soft-line); color: var(--ink-accent-text); }
-.ink-btn--primary:active { background: rgba(var(--ink-accent-rgb), .20); }
-.ink-btn--solid { background: var(--ink-accent); border-color: transparent; color: var(--ink-on-accent); font-size: calc(14px * var(--ink-font-scale)); font-weight: var(--ink-fw-semibold); }
-.ink-btn--solid:active { background: var(--ink-accent-pressed); }
-.ink-btn--ghost { border-color: transparent; background: transparent; color: var(--ink-accent-text); padding-left: 10px; padding-right: 10px; }
-.ink-btn--ghost:active { background: var(--ink-pressed); }
-.ink-btn--danger { background: var(--ink-danger-soft); border-color: transparent; color: var(--ink-danger-ink); }
-.ink-btn--sm { min-height: var(--ink-hit); padding: 6px 12px; font-size: var(--ink-fs-caption); border-radius: var(--ink-r-sm); }
-.ink-btn--icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid transparent; border-radius: var(--ink-r-full); background: transparent; color: var(--ink-text-secondary); cursor: pointer; flex: none; }
-.ink-btn.ink-btn--icon { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+.ink-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: block;
+}
+.ink-btn__label { min-width: 0; }
+.ink-btn:focus-visible { z-index: 1; } /* 扩热区兄弟相邻时，焦点环不被后一个按钮压住 */
+
+/* 颜色/填充语义类：禁止在这里写 font-size / font-weight / line-height / height / padding / radius */
+.ink-btn--primary {
+  background: var(--ink-accent-soft);
+  border-color: var(--ink-accent-soft-line);
+  color: var(--ink-accent-text);
+}
+.ink-btn--solid {
+  background: var(--ink-accent);
+  border-color: transparent;
+  color: var(--ink-on-accent);
+}
+.ink-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-accent-text);
+}
+.ink-btn--danger {
+  background: var(--ink-danger-soft);
+  border-color: transparent;
+  color: var(--ink-danger-ink);
+}
+
+/* 尺寸修饰类：排在颜色类之后，保证几何只由尺寸档决定（覆盖 ghost 等任何历史 padding） */
+.ink-btn--lg {
+  /* 基准 ≥48px：不被低 DPR/设备补偿（uiComp<1）压回中按钮 44px，仍随 ui-scale 放大 */
+  min-height: max(48px, var(--ink-h-xl));
+  min-width: 120px;
+  padding: 10px 20px;
+  gap: 8px;
+  border-radius: var(--ink-r-md);
+  font-size: var(--ink-fs-btn-lg);
+  line-height: var(--ink-lh-btn-lg);
+  font-weight: var(--ink-fw-semibold);
+}
+.ink-btn--lg svg { width: 18px; height: 18px; }
+
+.ink-btn--sm {
+  min-height: 34px; /* 视觉壳：对齐 BeeButton(dense:true) 的 34 */
+  min-width: 36px;  /* 单侧横向最多外扩 (44-36)/2 = 4px，配合 column-gap≥8 保证热区不重叠 */
+  padding: 6px 10px;
+  gap: 4px;
+  border-radius: var(--ink-r-sm);
+  font-size: var(--ink-fs-btn-sm);
+  line-height: var(--ink-lh-btn-sm);
+  font-weight: var(--ink-fw-medium);
+}
+.ink-btn--sm svg { width: 14px; height: 14px; }
+
+/* 小按钮 44×44 透明点击热区：不占布局空间；双类特异性高于文件后部 .ink-hit-expand::before */
+.ink-btn.ink-btn--sm::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, var(--ink-hit));
+  height: max(100%, var(--ink-hit));
+  transform: translate(-50%, -50%);
+  background: transparent;
+  pointer-events: auto;
+  z-index: 0;
+}
+.ink-btn--sm > * {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 纯图标独立形态：固定 44×44，禁止与 --lg / --sm 组合；双类写法兼容单独使用或叠加 .ink-btn */
+.ink-btn--icon,
+.ink-btn.ink-btn--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 44px;
+  min-width: 44px;
+  max-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ink-r-full);
+  background: transparent;
+  color: var(--ink-text-secondary);
+  cursor: pointer;
+  flex: none;
+}
 .ink-btn--icon svg { width: 20px; height: 20px; display: block; }
-.ink-btn--icon:active { background: var(--ink-pressed); }
-.ink-btn--block { width: 100%; }
-.ink-btn:disabled, .ink-btn[aria-disabled="true"] { background: var(--ink-btn-off-bg); border-color: transparent; color: var(--ink-btn-off-ink); cursor: default; transform: none; }
-@media (hover: hover) and (pointer: fine) {
-  .ink-btn:not(:disabled):not(.ink-btn--primary):not(.ink-btn--solid):not(.ink-btn--danger):hover { background: var(--ink-fill); }
-  .ink-btn--primary:not(:disabled):hover { border-color: var(--ink-accent-text); }
-  .ink-btn--solid:not(:disabled):hover { background: var(--ink-accent-hover); }
-  .ink-btn--ghost:hover, .ink-btn--icon:hover { background: var(--ink-fill); }
+
+/* 宽度工具类放在尺寸类之后：block 在窄容器内不被 lg 的 120 min-width 撑破 */
+.ink-btn--block { width: 100%; min-width: 0; }
+
+/* 状态与反馈：只改状态色/变换，不改字号字重 */
+.ink-btn:active { background: var(--ink-pressed); transform: scale(var(--ink-press-scale)); }
+.ink-btn--primary:active { background: rgba(var(--ink-accent-rgb), .20); }
+.ink-btn--solid:active { background: var(--ink-accent-pressed); }
+.ink-btn--ghost:active, .ink-btn--icon:active { background: var(--ink-pressed); }
+.ink-btn:disabled,
+.ink-btn[aria-disabled="true"] {
+  background: var(--ink-btn-off-bg);
+  border-color: transparent;
+  color: var(--ink-btn-off-ink);
+  cursor: default;
+  transform: none;
 }
+@media (hover: hover) and (pointer: fine) {
+  .ink-btn:not(:disabled):not([aria-disabled="true"]):not(.ink-btn--primary):not(.ink-btn--solid):not(.ink-btn--danger):not(.ink-btn--ghost):not(.ink-btn--icon):hover {
+    background: var(--ink-fill);
+  }
+  .ink-btn--primary:not(:disabled):not([aria-disabled="true"]):hover { border-color: var(--ink-accent-text); }
+  .ink-btn--solid:not(:disabled):not([aria-disabled="true"]):hover { background: var(--ink-accent-hover); }
+  .ink-btn--ghost:not(:disabled):not([aria-disabled="true"]):hover,
+  .ink-btn--icon:not(:disabled):hover { background: var(--ink-fill); }
+}
+
+/* 按钮容器辅助类：间距与热区配套 */
+.ink-btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; }
+.ink-dialog-actions { display: flex; align-items: stretch; gap: 8px; margin-top: 16px; }
+.ink-dialog-actions > .ink-btn { flex: 1 1 0; min-width: 0; }
+.ink-dialog-actions--stack { flex-direction: column; }
+.ink-dialog-actions--stack > .ink-btn { flex: none; width: 100%; }
+.ink-cta-bar {
+  padding: 8px 17px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--ink-surface);
+}
+.ink-cta-bar--pair { display: flex; align-items: stretch; gap: 10px; }
+.ink-cta-bar--pair > .ink-btn { flex: 1 1 0; min-width: 0; }
 
 /* ---------------- 分段控件 ---------------- */
 .ink-seg { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 4px; border-radius: var(--ink-r-md); background: var(--ink-surface-alt); }
@@ -825,6 +1215,67 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
   .ink-sheet { transform: none !important; }
   .ink-btn, .ink-btn:active, .ink-dock-item:active svg { transform: none; }
 }
+
+/* ---------------- 记账字阶组件内同步（文字属性覆盖，不改几何；按钮字体由按钮主块唯一控制） ---------------- */
+.ink-kpi__val {
+  font-size: var(--ink-fs-metric-lg);
+  line-height: var(--ink-lh-metric-lg);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ink-kpi__val small {
+  font-size: .6em;
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+}
+
+.ink-seg__btn {
+  font-size: var(--ink-fs-control);
+  line-height: var(--ink-lh-control);
+  font-weight: var(--ink-fw-regular);
+}
+.ink-seg__btn[aria-pressed="true"], .ink-seg__btn.is-on {
+  font-weight: var(--ink-fw-medium);
+}
+
+.ink-input input {
+  font-size: var(--ink-fs-input);
+  line-height: var(--ink-lh-input);
+  font-weight: var(--ink-fw-regular);
+  letter-spacing: 0;
+}
+
+.ink-badge {
+  font-size: var(--ink-fs-tag);
+  line-height: var(--ink-lh-tag);
+}
+
+.ink-list__title {
+  font-size: var(--ink-fs-body);
+  line-height: 1.3;
+  font-weight: var(--ink-fw-medium);
+  letter-spacing: 0;
+}
+
+.ink-tile dd {
+  font-size: var(--ink-fs-display-l);
+  line-height: var(--ink-lh-display-l);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ink-sheet__title {
+  font-size: var(--ink-fs-title-section);
+  line-height: var(--ink-lh-title-section);
+  font-weight: var(--ink-fw-semibold);
+  letter-spacing: 0;
+}
+
+.ink-scale-btn {
+  line-height: var(--ink-lh-caption);
+}
 </style>
 <style>
   :root { --ink-dock-count: 5; }
@@ -857,7 +1308,7 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
 
   .hero { padding: 18px 16px 16px; }
   .hero-kicker { margin: 0; font-size: var(--ink-fs-micro); line-height: var(--ink-lh-micro); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-primary-ink); }
-  .hero h1 { margin: 6px 0 0; font-size: var(--ink-fs-display-xl); line-height: var(--ink-lh-display-xl); font-weight: 700; letter-spacing: -.01em; }
+  .hero h1 { margin: 6px 0 0; font-size: calc(32px * var(--ink-font-scale)); line-height: 1.25; font-weight: var(--ink-fw-bold); letter-spacing: 0; }
   .hero p { margin: 8px 0 0; color: var(--ink-text-secondary); }
   .hero .row { margin-top: 12px; }
 
@@ -942,6 +1393,43 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
     .top-actions .ink-seg { flex: 1 1 auto; }
     .custom-accent-row { grid-template-columns: 1fr; }
   }
+</style>
+<style id="btn-phase2-demo-style">
+.btn-spec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.btn-spec-card { display: flex; flex-direction: column; gap: 8px; background: var(--ink-surface); border-radius: var(--ink-r-lg); box-shadow: var(--ink-shadow-card); }
+.btn-spec-stage {
+  min-height: 92px; display: flex; align-items: center; justify-content: center;
+  padding: 12px; border-radius: var(--ink-r-sm); background: var(--ink-surface-alt);
+}
+.demo-card p.btn-spec-meta { margin: 0; font-size: var(--ink-fs-caption); line-height: 1.5; color: var(--ink-text-secondary); }
+.btn-spec-meta output { display: block; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--ink-text-primary); font-weight: var(--ink-fw-medium); }
+.scene-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.scene-sim { padding: 12px; border: 1px solid var(--ink-border); border-radius: var(--ink-r-md); background: var(--ink-surface); min-width: 0; }
+.scene-sim h4 { margin: 0 0 4px; font-size: var(--ink-fs-body); line-height: 1.25; font-weight: var(--ink-fw-semibold); }
+.scene-sim > p { margin: 0 0 12px; font-size: var(--ink-fs-caption); line-height: 1.4; color: var(--ink-text-secondary); }
+.scene-mock-fields { display: grid; gap: 8px; padding: 10px; border-radius: var(--ink-r-sm); background: var(--ink-fill); }
+.scene-mock-field { display: flex; justify-content: space-between; min-height: 36px; align-items: center; font-size: var(--ink-fs-caption); color: var(--ink-text-secondary); }
+.scene-cta-sim { margin: 10px -12px -12px; padding: 8px 17px 12px; border-top: 1px solid var(--ink-hairline); background: var(--ink-surface-alt); }
+.scene-head-sim { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 44px; padding: 6px 12px; border-radius: var(--ink-r-sm); background: var(--ink-fill); }
+.scene-list-sim { display: grid; gap: 8px; }
+.scene-row-sim { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 4px 12px; border-radius: var(--ink-r-sm); background: var(--ink-fill); }
+.scene-row-main { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink-text-primary); text-align: left; cursor: pointer; }
+.scene-row-main small { display: block; margin-top: 2px; font-size: var(--ink-fs-micro); line-height: 1.25; color: var(--ink-text-tertiary); }
+.scene-sim .ink-dialog-actions { margin-top: 8px; }
+/* Don't 错误示范：用 <span> 模拟外观，无 button 语义、无 Tab 停靠，并额外加 inert 与虚线红框 */
+.btn-dont { margin-top: 12px; }
+.btn-dont-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.btn-dont-item { padding: 12px; border-radius: var(--ink-r-sm); background: var(--ink-surface); }
+.btn-dont-frame { padding: 12px 10px 10px; border: 2px dashed var(--ink-danger); border-radius: var(--ink-r-sm); pointer-events: none; user-select: none; }
+.btn-dont-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; min-height: 56px; }
+.btn-dont-reason { margin: 8px 0 0; font-size: var(--ink-fs-caption); line-height: 1.35; font-weight: var(--ink-fw-medium); color: var(--ink-danger-ink); }
+.btn-do-badge { display: inline-block; margin-left: 6px; padding: 2px 6px; border-radius: var(--ink-r-xs); background: var(--ink-success-soft); color: var(--ink-success-ink); font-size: var(--ink-fs-micro); line-height: 1.2; font-weight: var(--ink-fw-semibold); vertical-align: middle; }
+@media (max-width: 899px) { .btn-spec-grid, .btn-dont-list { grid-template-columns: 1fr; } }
+@media (max-width: 599px) {
+  .scene-grid { grid-template-columns: 1fr; }
+  #btn-size-guide > .sec-head, #sec-type-overview > .sec-head { flex-wrap: wrap; row-gap: 4px; }
+  #btn-size-guide > .sec-head > span, #sec-type-overview > .sec-head > span { flex: 1 1 100%; }
+}
 </style>
 </head>
 <body>
@@ -1299,24 +1787,40 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
       </div>
     </div>
 
-    <div class="sec">
-      <div class="sec-head"><h2>字阶速览</h2><span>11 + 1 角色 · 统一乘 font-scale</span><span>11 个角色 · 1 套字阶</span></div>
+    <div class="sec" id="sec-type-overview">
+      <div class="sec-head"><h2>字阶速览</h2><span>12 个兼容类 + 9 个语义角色类 · 统一乘 font-scale</span><span>倍数行高 · 字距归零 · 金额 tabular</span></div>
       <div class="ink-card">
         <div class="type-row" style="padding-top:0">
-          <div class="type-sample ink-display-xl">1,284,560.00</div>
-          <div class="type-meta"><code>display-xl · 32/40 × scale · 700</code></div>
+          <div class="type-sample ink-amount ink-amount--hero">1,284,560.00</div>
+          <div class="type-meta"><code>display-xl · 34px × scale · lh 1.25 · 600</code><span class="ink-pill">金额 Hero / tabular</span></div>
         </div>
         <div class="type-row">
-          <div class="type-sample ink-title-page">页面标题 Page Title</div>
-          <div class="type-meta"><code>title-page · 20/26 × scale · 600</code></div>
+          <div class="type-sample ink-title-root">一级页面主标题（无返回）23</div>
+          <div class="type-meta"><code>title-root · 23px × scale · lh 1.3 · 600</code></div>
         </div>
         <div class="type-row">
-          <div class="type-sample ink-title-section">卡片标题 Section Title</div>
-          <div class="type-meta"><code>title-section · 16/22 × scale · 600</code></div>
+          <div class="type-sample ink-title-page">带返回页头 / AppBar 标题 18</div>
+          <div class="type-meta"><code>title-page · 18px × scale · lh 1.3 · 600</code></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-title-section">区块 / 卡片 / 弹窗标题 16</div>
+          <div class="type-meta"><code>title-section / title-card · 16px × scale · lh 1.25 · 600</code></div>
+        </div>
+        <div class="type-row">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span class="type-sample ink-list-title">午餐 · 牛肉面</span><span class="ink-amount ink-expense"><small>¥</small>-32.00</span></div>
+          <div class="type-meta"><code>list-title 14/500/1.3 + amount 16/600/1.25 tabular</code></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-body">正文样张 · 14px / 1.25 常规字重，系统字体与 0 字距</div>
+          <div class="type-meta"><code>body 14/1.25 · control 13/1.25 · caption 12/1.25 · micro 11/1.25</code></div>
         </div>
         <div class="type-row" style="padding-bottom:0">
-          <div class="type-sample ink-body">正文样张 · 14/20 常规字重，系统字体与 tabular 数字</div>
-          <div class="type-meta"><code>body 14/20 · control 13/18 · caption 12/16 · micro 11/14</code></div>
+          <div class="ink-btn-group">
+            <button class="ink-btn ink-btn--lg ink-btn--solid" type="button" data-toast="演示：大按钮文字 13/600">大按钮 13/600</button>
+            <button class="ink-btn" type="button" data-toast="演示：中按钮文字 13/500">中按钮 13/500</button>
+            <button class="ink-btn ink-btn--sm" type="button" data-toast="演示：小按钮文字 12/500">小按钮 12/500</button>
+          </div>
+          <div class="type-meta"><code>btn-lg 13/600/1.25 · btn-md 13/500/1.25 · btn-sm 12/500/1.25</code></div>
         </div>
       </div>
     </div>
@@ -1401,64 +1905,104 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
       <div class="sec-head"><h2>字阶角色</h2><span>基准 14px 正文 × font-scale · 跨 840px 不断点突变</span></div>
       <div class="ink-card type-list">
         <div class="type-row" style="padding-top:0">
+          <div class="type-sample ink-title-root">一级页面主标题 Root 23</div>
+          <div class="type-meta"><code>--ink-fs-title-root · 23 / 1.3</code><span class="ink-pill">无返回一级页头</span><span class="ink-pill">w600</span></div>
+        </div>
+        <div class="type-row">
           <div class="type-sample ink-display-xl">1,284,560.00</div>
-          <div class="type-meta"><code>--ink-fs-display-xl · 32 / 40</code><span class="ink-pill">metric + tabular</span><span class="ink-pill">w700</span></div>
+          <div class="type-meta"><code>--ink-fs-display-xl · 34 / 1.25</code><span class="ink-pill">metric + tabular</span><span class="ink-pill">w600</span></div>
         </div>
         <div class="type-row">
           <div class="type-sample ink-metric-lg">86.4%</div>
-          <div class="type-meta"><code>--ink-fs-metric-lg · 24 / 32</code><span class="ink-pill">metric + tabular</span><span class="ink-pill">w600</span></div>
+          <div class="type-meta"><code>--ink-fs-metric-lg · 24 / 1.25</code><span class="ink-pill">metric + tabular</span><span class="ink-pill">w600</span></div>
         </div>
         <div class="type-row">
           <div class="type-sample ink-metric">1,284.56</div>
-          <div class="type-meta"><code>--ink-fs-metric · 20 / 26</code><span class="ink-pill">metric + tabular</span><span class="ink-pill">w600</span></div>
+          <div class="type-meta"><code>--ink-fs-metric · 20 / 1.25</code><span class="ink-pill">metric + tabular</span><span class="ink-pill">w600</span></div>
         </div>
         <div class="type-row">
           <div class="type-sample ink-display-l">36.82%</div>
-          <div class="type-meta"><code>--ink-fs-display-l · 18 / 24</code><span class="ink-pill">metric + tabular</span><span class="ink-pill">w700</span></div>
+          <div class="type-meta"><code>--ink-fs-display-l · 18 / 1.25</code><span class="ink-pill">metric + tabular</span><span class="ink-pill">w600</span></div>
         </div>
         <div class="type-row">
-          <div class="type-sample ink-title-page">页面标题 Page Title</div>
-          <div class="type-meta"><code>--ink-fs-title-page · 20 / 26</code><span class="ink-pill">interface</span><span class="ink-pill">w600</span></div>
+          <div class="type-sample ink-title-page">带返回页面标题 Page Title</div>
+          <div class="type-meta"><code>--ink-fs-title-page · 18 / 1.3</code><span class="ink-pill">interface</span><span class="ink-pill">w600</span></div>
         </div>
         <div class="type-row">
-          <div class="type-sample ink-title-section">卡片标题 Section Title</div>
-          <div class="type-meta"><code>--ink-fs-title-section · 16 / 22</code><span class="ink-pill">interface</span><span class="ink-pill">w600</span></div>
+          <div class="type-sample ink-title-lg">强调卡片标题 Title LG</div>
+          <div class="type-meta"><code>--ink-fs-title-lg · 18 / 1.3</code><span class="ink-pill">interface</span><span class="ink-pill">w600</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-title-section">区块标题 Section Title</div>
+          <div class="type-meta"><code>--ink-fs-title-section · 16 / 1.25</code><span class="ink-pill">interface</span><span class="ink-pill">w600</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-title-card">卡片 / 弹窗标题 Card Title</div>
+          <div class="type-meta"><code>--ink-fs-title-card · 16 / 1.25</code><span class="ink-pill">interface</span><span class="ink-pill">w600</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-title-md">次级强调标题 Title MD</div>
+          <div class="type-meta"><code>--ink-fs-title-md · 15 / 1.25</code><span class="ink-pill">interface</span><span class="ink-pill">w500</span></div>
         </div>
         <div class="type-row">
           <div class="type-sample ink-num">12.48</div>
-          <div class="type-meta"><code>--ink-fs-num · 16 / 20</code><span class="ink-pill">metric + tabular</span><span class="ink-pill">w600</span></div>
+          <div class="type-meta"><code>--ink-fs-num · 16 / 1.25</code><span class="ink-pill">metric + tabular</span><span class="ink-pill">w600</span></div>
         </div>
         <div class="type-row">
-          <div class="type-sample ink-body-lg">新增大正文样张 body-lg 15/19</div>
-          <div class="type-meta"><code>--ink-fs-body-lg · 15 / 19</code><span class="ink-pill">interface</span><span class="ink-pill">w400</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span class="type-sample ink-list-title">账单分类主标题 · 午餐</span><span class="ink-amount ink-income"><small>¥</small>+128.00</span></div>
+          <div class="type-meta"><code>list-title 14 / 1.3 w500 · amount 16 / 1.25 w600</code><span class="ink-pill">账单行</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-body-lg">大正文样张 body-lg 15 / 1.28</div>
+          <div class="type-meta"><code>--ink-fs-body-lg · 15 / 1.28</code><span class="ink-pill">interface</span><span class="ink-pill">w400</span></div>
         </div>
         <div class="type-row">
           <div class="type-sample ink-body">正文样张 · 用于长句说明、段落与输入内容</div>
-          <div class="type-meta"><code>--ink-fs-body · 14 / 20</code><span class="ink-pill">interface</span><span class="ink-pill">w400</span></div>
+          <div class="type-meta"><code>--ink-fs-body · 14 / 1.25</code><span class="ink-pill">interface</span><span class="ink-pill">w400</span></div>
         </div>
         <div class="type-row">
-          <div class="type-sample ink-control">按钮与控件文字 Control</div>
-          <div class="type-meta"><code>--ink-fs-control · 13 / 18</code><span class="ink-pill">interface</span><span class="ink-pill">w600</span></div>
+          <div class="type-sample ink-input-text">标准输入文字 Input Text 14</div>
+          <div class="type-meta"><code>--ink-fs-input · 14 / 1.25</code><span class="ink-pill">interface</span><span class="ink-pill">w400</span></div>
         </div>
         <div class="type-row">
-          <div class="type-sample ink-caption" style="color:var(--ink-text-secondary)">辅助说明文字 · Caption</div>
-          <div class="type-meta"><code>--ink-fs-caption · 12 / 16</code><span class="ink-pill">interface</span><span class="ink-pill">w400</span></div>
+          <div class="type-sample ink-control">控件标签 Control（按钮改用 btn 令牌）</div>
+          <div class="type-meta"><code>--ink-fs-control · 13 / 1.25</code><span class="ink-pill">interface</span><span class="ink-pill">w600</span></div>
         </div>
         <div class="type-row">
-          <div class="type-sample ink-micro">MICRO / 徽标 / 胶囊小字</div>
-          <div class="type-meta"><code>--ink-fs-micro · 11 / 14</code><span class="ink-pill">interface</span><span class="ink-pill">w600</span></div>
+          <div class="type-sample ink-caption">辅助说明文字 · Caption 默认 secondary</div>
+          <div class="type-meta"><code>--ink-fs-caption · 12 / 1.25</code><span class="ink-pill">interface</span><span class="ink-pill">w400</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-micro">MICRO / 元信息 / 菜单副标</div>
+          <div class="type-meta"><code>--ink-fs-micro · 11 / 1.25</code><span class="ink-pill">interface</span><span class="ink-pill">w400</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-tag">TAG · 非关键短标签 / 图表刻度 10</div>
+          <div class="type-meta"><code>--ink-fs-tag · 10 / 1.2</code><span class="ink-pill">interface</span><span class="ink-pill">w400</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-sample ink-dialog-body">弹窗长文正文 dialog-body：14px / 1.6 / secondary，兼顾长段可读性与正文 14 基准。</div>
+          <div class="type-meta"><code>--ink-fs-dialog-body · 14 / 1.6</code><span class="ink-pill">secondary</span><span class="ink-pill">w400</span></div>
+        </div>
+        <div class="type-row" style="padding-bottom:0">
+          <div class="ink-btn-group">
+            <button class="ink-btn ink-btn--lg ink-btn--solid" type="button" data-toast="大按钮文字">大按钮 13/600</button>
+            <button class="ink-btn ink-btn--primary" type="button" data-toast="中按钮文字">中按钮 13/500</button>
+            <button class="ink-btn ink-btn--sm" type="button" data-toast="小按钮文字">小按钮 12/500</button>
+          </div>
+          <div class="type-meta"><code>btn-lg 13/1.25 w600 · btn-md 13/1.25 w500 · btn-sm 12/1.25 w500</code></div>
         </div>
       </div>
     </div>
 
     <div class="sec">
-      <div class="sec-head"><h2>字重与数字</h2><span>仅 4 档 · 数字统一 tabular-nums</span></div>
+      <div class="sec-head"><h2>字重与数字</h2><span>仅 4 档令牌 · 金额 tabular-nums · 字距统一 0</span></div>
       <div class="ink-card">
         <ul class="spec-list">
-          <li><b>regular 400</b><span>正文、caption、辅助说明</span></li>
-          <li><b>medium 500</b><span>列表标题、导航未选标签、徽标</span></li>
-          <li><b>semibold 600</b><span>页面/卡标题、金额、按钮、控制标签</span></li>
-          <li><b>bold 700</b><span>展示特大数 display-xl、boldTitle display-l</span></li>
+          <li><b>regular 400</b><span>正文、输入、caption、micro 元信息、10px 短标签</span></li>
+          <li><b>medium 500</b><span>账单列表主标题 14、次级标题 15、中/小按钮、分段选中</span></li>
+          <li><b>semibold 600</b><span>各级标题（23/18/16）、全部金额指标、大按钮、选中强调 Tab</span></li>
+          <li><b>bold 700</b><span>保留令牌兼容；常规 UI 标题与金额不再使用（仅营销局部标题例外）</span></li>
         </ul>
       </div>
     </div>
@@ -1474,9 +2018,9 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
   <!-- ================= 组件 ================= -->
   <section class="panel" id="panel-components" data-panel="components" role="tabpanel" aria-labelledby="tab-components" hidden>
     <div class="sec">
-      <div class="sec-head"><h2>按钮</h2><span>PRIMARY 浅底墨字 · SOLID 实色填充</span></div>
+      <div class="sec-head"><h2>按钮</h2><span>颜色填充与尺寸正交 · solid 不改字号</span></div>
       <div class="ink-card">
-        <div class="row">
+        <div class="ink-btn-group">
           <button class="ink-btn ink-btn--primary" type="button">浅底主操作</button>
           <button class="ink-btn ink-btn--solid" type="button">实色主操作</button>
           <button class="ink-btn" type="button">次操作</button>
@@ -1485,9 +2029,143 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
           <button class="ink-btn" type="button" disabled>禁用</button>
           <button class="ink-btn--icon" type="button" aria-label="搜索"><svg><use href="#i-search"/></svg></button>
         </div>
-        <div class="row" style="margin-top:10px">
-          <button class="ink-btn ink-btn--sm ink-btn--primary" type="button">紧凑主按钮 · 44 热区</button>
-          <button class="ink-btn ink-btn--sm" type="button">小号描边</button>
+        <div class="ink-btn-group" style="margin-top:10px">
+          <button class="ink-btn ink-btn--sm ink-btn--primary" type="button" data-toast="演示：紧凑主按钮">小档软色 · 34 视觉 / 44 热区</button>
+          <button class="ink-btn ink-btn--sm" type="button" data-toast="演示：小档描边">小档描边</button>
+          <button class="ink-btn ink-btn--sm ink-btn--ghost" type="button" data-toast="演示：小档文字">小档文字</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" id="btn-size-guide">
+      <div class="sec-head">
+        <h2>按钮尺寸与使用场景</h2>
+        <span>尺寸轴 --lg / 默认中 / --sm × 颜色轴完全正交</span>
+      </div>
+
+      <!-- 1. 三档实物并排：1.0x 静态基准 + 当前缩放实时测量值 -->
+      <div class="btn-spec-grid">
+        <article class="demo-card btn-spec-card" data-spec-card="lg">
+          <h3>大按钮 · 页面唯一主行动</h3>
+          <p><code>ink-btn--lg ink-btn--solid</code>（通栏再加 <code>ink-btn--block</code>）</p>
+          <div class="btn-spec-stage">
+            <button id="spec-btn-lg" class="ink-btn ink-btn--lg ink-btn--solid" type="button" data-toast="演示：保存账单">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>
+              <span class="ink-btn__label">保存账单</span>
+            </button>
+          </div>
+          <p class="btn-spec-meta">1.0x 基准：最小高 ≥48（max(48px, 48×ui-scale)） · 13px / w600 · r14 · 横 padding 20 · 图标 18 · gap 8 · min-w 120
+            <output data-btn-metrics="spec-btn-lg">加载实测值…</output>
+          </p>
+        </article>
+
+        <article class="demo-card btn-spec-card" data-spec-card="md">
+          <h3>中按钮 · 默认标准档</h3>
+          <p>无尺寸修饰类：<code>ink-btn</code>（弹窗双键、工具栏）</p>
+          <div class="btn-spec-stage">
+            <button id="spec-btn-md" class="ink-btn" type="button" data-toast="演示：查看明细">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+              <span class="ink-btn__label">查看明细</span>
+            </button>
+          </div>
+          <p class="btn-spec-meta">1.0x 基准：最小高 44 · 13px / w500 · r14 · 横 padding 16 · 图标 16 · gap 6
+            <output data-btn-metrics="spec-btn-md">加载实测值…</output>
+          </p>
+        </article>
+
+        <article class="demo-card btn-spec-card" data-spec-card="sm">
+          <h3>小按钮 · 拥挤局部次级动作</h3>
+          <p><code>ink-btn--sm</code>：34 视觉壳 + 透明伪元素 44 热区</p>
+          <div class="btn-spec-stage">
+            <button id="spec-btn-sm" class="ink-btn ink-btn--sm" type="button" data-toast="演示：重试同步">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6M4 4v5h5"/></svg>
+              <span class="ink-btn__label">重试</span>
+            </button>
+          </div>
+          <p class="btn-spec-meta">1.0x 基准：视觉壳高 34 · 12px / w500 · r10 · 横 padding 10 · 图标 14 · gap 4
+            <output data-btn-metrics="spec-btn-sm">加载实测值…</output>
+          </p>
+        </article>
+      </div>
+
+      <!-- 2. Do：用对大按键 vs 用小按钮的真实界面缩略模拟 -->
+      <div class="scene-grid">
+        <div class="scene-sim" data-scene="do-form-cta">
+          <h4>DO · 表单底部唯一主提交<span class="btn-do-badge">用大</span></h4>
+          <p>「记一笔」底部固定提交：通栏 48 实色，小按钮绝不抢这个位置</p>
+          <div class="scene-mock-fields" aria-hidden="true">
+            <div class="scene-mock-field"><span>金额</span><b>¥ 32.00</b></div>
+            <div class="scene-mock-field"><span>分类</span><span>餐饮 · 午餐</span></div>
+          </div>
+          <div class="scene-cta-sim">
+            <button class="ink-btn ink-btn--lg ink-btn--solid ink-btn--block" type="button" data-toast="演示：已模拟保存">保存</button>
+          </div>
+        </div>
+
+        <div class="scene-sim" data-scene="do-dialog-pair">
+          <h4>DO · 弹窗 / 双按钮行动栏<span class="btn-do-badge">用中</span></h4>
+          <p>同组同高同字号：取消在左、确认在右，不混放 --lg 和 --sm</p>
+          <p class="ink-body ink-secondary" style="margin:0">确定将这条草稿保存为模板吗？</p>
+          <div class="ink-dialog-actions">
+            <button class="ink-btn" type="button" data-toast="已取消演示">取消</button>
+            <button class="ink-btn ink-btn--primary" type="button" data-toast="已保存模板演示">保存模板</button>
+          </div>
+        </div>
+
+        <div class="scene-sim" data-scene="do-card-head">
+          <h4>DO · 卡片标题行右侧次级动作<span class="btn-do-badge">用小</span></h4>
+          <p>「编辑」是局部次级入口；卡片 16px 内边距完整容纳 44 热区</p>
+          <div class="ink-card" style="padding:16px">
+            <div class="scene-head-sim" style="background:var(--ink-surface-alt);padding:6px 8px;margin:0">
+              <b style="font-size:var(--ink-fs-body);font-weight:600">本月餐饮预算</b>
+              <button class="ink-btn ink-btn--sm ink-btn--ghost" type="button" data-toast="演示：打开预算编辑">编辑</button>
+            </div>
+            <p class="ink-caption" style="margin:10px 0 0;color:var(--ink-text-secondary)">已用 ¥1,240 / ¥2,000</p>
+          </div>
+        </div>
+
+        <div class="scene-sim" data-scene="do-list-row">
+          <h4>DO · 列表行内低频动作（非嵌套按钮）<span class="btn-do-badge">用小</span></h4>
+          <p>左侧主区域进详情，右侧「重试」是兄弟节点，水平间距 8px</p>
+          <div class="scene-list-sim">
+            <div class="scene-row-sim">
+              <button class="scene-row-main" type="button" data-toast="演示：打开账单详情">午餐 · 未同步<small>今天 12:30 · 点击查看账单详情</small></button>
+              <button class="ink-btn ink-btn--sm" type="button" data-toast="演示：正在重试该条同步">重试</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Don't：span 外观模拟 + inert + 虚线红框，不让用户误点 -->
+      <div class="btn-dont" data-dont-section>
+        <h3 style="margin:18px 0 8px;font-size:var(--ink-fs-body);font-weight:600">DON'T · 三种最常见误用（红虚框内为不可交互外观模型）</h3>
+        <div class="btn-dont-list">
+          <div class="btn-dont-item">
+            <div class="btn-dont-frame" inert aria-hidden="true">
+              <div class="btn-dont-row">
+                <span class="ink-btn ink-btn--sm ink-btn--solid">保存</span>
+              </div>
+            </div>
+            <p class="btn-dont-reason">✕ 表单唯一主提交用了 34 小按钮。改：--lg --solid --block（48 通栏大按钮）。</p>
+          </div>
+          <div class="btn-dont-item">
+            <div class="btn-dont-frame" inert aria-hidden="true">
+              <div class="btn-dont-row" style="gap:8px;flex-wrap:nowrap">
+                <span class="ink-btn ink-btn--sm">取消</span>
+                <span class="ink-btn ink-btn--lg ink-btn--solid">确认</span>
+              </div>
+            </div>
+            <p class="btn-dont-reason">✕ 同组并排混放 34 与 48 两档高度。改：弹窗并排统一中档 44，仅靠颜色分主次。</p>
+          </div>
+          <div class="btn-dont-item">
+            <div class="btn-dont-frame" inert aria-hidden="true">
+              <div class="btn-dont-row" style="gap:2px">
+                <span class="ink-btn ink-btn--sm">清</span>
+                <span class="ink-btn ink-btn--sm">删</span>
+              </div>
+            </div>
+            <p class="btn-dont-reason">✕ 相邻小按钮只隔 2px，44 扩热区互相重叠；危险「删」也不该裸放。改：.ink-btn-group（8/10 间距）+ 危险二次确认。</p>
+          </div>
         </div>
       </div>
     </div>
@@ -1512,7 +2190,7 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
     </div>
 
     <div class="sec">
-      <div class="sec-head"><h2>指标卡</h2><span>标签 11/700 · 数值 20/700 · 副值 11/600</span></div>
+      <div class="sec-head"><h2>指标卡</h2><span>标签 12/600 · 数值 24/1.25 w600 · 副值 12/600</span></div>
       <div class="ink-kpi-grid">
         <div class="ink-kpi">
           <div class="ink-kpi__label">总览数值</div>
@@ -2671,6 +3349,40 @@ inkline.dock.refresh(dock);
       if (target) requestAnimationFrame(function () { target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); });
     });
   });
+})();
+</script>
+<script id="btn-phase2-demo-metrics">
+(function () {
+  var root = document.getElementById('btn-size-guide');
+  if (!root) return;
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function measure(el) {
+    var cs = getComputedStyle(el);
+    var r = el.getBoundingClientRect();
+    var isSm = el.classList.contains('ink-btn--sm');
+    var ps = isSm ? getComputedStyle(el, '::before') : null;
+    var pw = ps ? (parseFloat(ps.width) || 0) : 0;
+    var ph = ps ? (parseFloat(ps.height) || 0) : 0;
+    var hitW = Math.max(r.width, pw);
+    var hitH = Math.max(r.height, ph);
+    return '当前实测：视觉 ' + round1(r.width) + '×' + round1(r.height) +
+           ' · 字 ' + cs.fontSize + '/' + cs.fontWeight +
+           ' · 热区 ' + round1(hitW) + '×' + round1(hitH) + 'px';
+  }
+  function update() {
+    root.querySelectorAll('[data-btn-metrics]').forEach(function (out) {
+      var el = document.getElementById(out.getAttribute('data-btn-metrics'));
+      if (el) out.textContent = measure(el);
+    });
+  }
+  document.addEventListener('inkline:scale', function () { requestAnimationFrame(update); });
+  window.addEventListener('resize', update);
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(update);
+    root.querySelectorAll('.ink-btn').forEach(function (b) { ro.observe(b); });
+  }
+  update();
+  setTimeout(update, 100);
 })();
 </script>
 </body>
