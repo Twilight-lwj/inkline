@@ -240,9 +240,13 @@
   --ink-rail-w: 84px;
   --ink-rail-item-w: 68px;
   --ink-rail-item-h: 64px;
-  --ink-rail-gap: 8px;
+  --ink-rail-gap: 6px;
   --ink-rail-icon: 24px;
   --ink-rail-icon-gap: 4px;
+  --ink-rail-pad-top: 12px;
+  --ink-rail-pad-bottom: 16px;
+  --ink-rail-radius: 16px;
+  --ink-rail-label-lh: 1.2;
   --ink-rail-selected-bg: var(--ink-accent-soft);
   --ink-rail-selected-ink: var(--ink-accent-text);
   --ink-dock-h-actual: 56px;

@@ -1,5 +1,30 @@
 # 更新日志
 
+## 2.2.0 - 2026-12-31
+
+侧边 Rail 位置与几何设计对齐自用记账（`ziyong-jizhang` `LedgerSideNav`）并新增「侧边第一按键顶部对齐页面标题顶部」机制。JS 现有 API 签名不变，新增 `inkline.dock.alignRail` / `inkline.dock.resetRailAlign`。
+
+### Breaking Visual（Rail 几何与令牌）
+
+旧版 Rail 是 inkline 1.0 自带位置设计（顶内衬固定 12px、gap 8、r14、标签行高 1.25），**并非提取自用记账的位置对齐设计**。本版从 `LedgerSideNav`（`lib/pages/shared/navigation/ledger_tab_bar.dart`，宽 ≥700 启用）提取真实位置/几何参数：
+
+- **项间距 `--ink-rail-gap`**：`8px` → **`6px`**（对应 `_itemGap = 6` 的每项底部间距）。
+- **圆角 `--ink-rail-radius: 16px`（新增令牌）**：Rail 槽与选中 pill 圆角由 `--ink-r-md`（14px）改为 **`16px`**（对应 `BorderRadius.circular(16)`）。若业务需保留旧 r14，覆写 `--ink-rail-radius: 14px` 即可。
+- **顶部 / 底部内衬令牌化**：新增 `--ink-rail-pad-top: 12px` 与 `--ink-rail-pad-bottom: 16px`，分别替代原先写死在 `padding` 中的 `12px` 与 `16px`（`safe-area-inset-*` 叠加逻辑不变）。
+- **Rail 标签行高**：`.ink-dock--rail .ink-dock-label` 行高由 `1.25` 改为 `--ink-rail-label-lh: 1.2`（对齐 `LedgerSideNav` 标签 `height: 1.2`），默认 11px 标签内容总高 41.2px 时，槽内图标顶部偏移与自用记账一致为 `(64 − 41.2)/2 = 11.4px`。底部 float/solid Dock 标签行高不变。
+- **保留不动的融合成果**：Rail 仍只由显式 `.ink-dock--rail` 开启（不随宽度自动切换）；保留单 pill 纵向滑块、`accent-soft` / `accent-text` 主题色联动、`w600/w500` 字重、`min-height: 64px; height: auto` 弹性槽高，不回退为自用记账写死靛蓝色、静态格底或 `noScaling`。
+
+### 新增：首键顶部对齐页面标题顶部
+
+- **对齐契约**：第一按键（槽背景块顶部基准）的顶部精确等于页面标题元素顶部（`window.scrollY = 0` 时误差 <0.5px；固定/吸顶页头内标题在任意滚动位置下保持重合），pill 位置由实测槽位自动跟随。
+- **自动模式与属性**：`position: fixed` 的 `.ink-dock--rail` 默认自动对齐可见页面标题；内嵌预览或需要显式控制时用 `data-rail-align="title"` 开启、`data-rail-align="none"` 关闭、`data-rail-title="选择器"` 指定标题。自动探测顺序为 `[data-page-title]` → `.ink-title-root` → `.ink-title-page` → `.ink-page-title` → `main h1` → `header h1` → `h1`，找不到可见标题自动回退原内衬。
+- **JS API**：新增 `inkline.dock.alignRail(dockOrId, title?)`（支持元素/id/选择器，返回 `{ title, titleTop, itemTop, titleTopAtRest, padTop }`）与 `inkline.dock.resetRailAlign(dockOrId)`（恢复业务原 inline `--ink-rail-pad-top`）。窗口 resize、缩放/导航/主题色事件、`fonts.ready` 及标题 `ResizeObserver` 均自动重测。
+
+### 演示、测试与文档
+
+- **`index.html` 导航面板**：「侧边导航栏」预览卡改为真实标题 + Rail 同屏演示，标题默认放在 22px（≠ 默认 12px）以实证动态跟随而非固定常量，实时显示 `Δ` 误差、首键/标题实测 top、gap 与圆角；新增「切换标题位置与档位」按钮验证 22px/23px ↔ 10px/18px 切换后 Δ 仍为 0；「强制主 Dock 预览侧边 Rail」自动对齐到顶栏页面标题 `#pageTitle`，退出时恢复。
+- **`tests/test_runtime.py`**：新增 7 项断言（共 **29 项全部通过**），覆盖 LedgerSideNav 几何提取（gap 6 / r16 / 标签行高 1.2 / 底内衬 16）、文档流标题首键顶精确重合、滚动后位置锁定与回滚重合、`alignRail` 指定固定页头标题、`resetRailAlign` 恢复原 inline 值、`data-rail-align="none"` 保持默认 12px、Rail 纵向 ArrowDown 选中与 pill 位置一致。
+
 ## 2.1.1 - 2026-12-31
 
 运行时与主题边界逻辑修复补丁版。JS API 签名与视觉令牌值均无 Breaking 变更；`tokens/`、`css/` 令牌值不变（夜间选择器 `:root[data-theme="dark"]` 与 `:root` 同元素，派生 `var()` 令牌在夜间正确重解析，不存在 `pnl-hub` 中 `body.dark` 后代继承日间计算值的问题）。

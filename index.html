@@ -249,9 +249,13 @@
   --ink-rail-w: 84px;
   --ink-rail-item-w: 68px;
   --ink-rail-item-h: 64px;
-  --ink-rail-gap: 8px;
+  --ink-rail-gap: 6px;
   --ink-rail-icon: 24px;
   --ink-rail-icon-gap: 4px;
+  --ink-rail-pad-top: 12px;
+  --ink-rail-pad-bottom: 16px;
+  --ink-rail-radius: 16px;
+  --ink-rail-label-lh: 1.2;
   --ink-rail-selected-bg: var(--ink-accent-soft);
   --ink-rail-selected-ink: var(--ink-accent-text);
   --ink-dock-h-actual: 56px;
@@ -1095,19 +1099,19 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
   position: fixed; top: 0; bottom: 0; left: 0; right: auto; transform: none;
   flex-direction: column; justify-content: flex-start; align-items: center; gap: var(--ink-rail-gap);
   width: var(--ink-rail-w); max-width: var(--ink-rail-w); min-height: 0; height: auto;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 8px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--ink-rail-pad-top, 12px) + env(safe-area-inset-top, 0px)) 8px calc(var(--ink-rail-pad-bottom, 16px) + env(safe-area-inset-bottom, 0px));
   border: 0; border-radius: 0; background: var(--ink-canvas); box-shadow: none;
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
 }
 .ink-dock--rail.ink-dock--rail::-webkit-scrollbar { display: none; }
-.ink-dock--rail.ink-dock--rail .ink-dock-pill { display: block; border-radius: var(--ink-r-md); background: var(--ink-rail-selected-bg); box-shadow: none; }
+.ink-dock--rail.ink-dock--rail .ink-dock-pill { display: block; border-radius: var(--ink-rail-radius, 16px); background: var(--ink-rail-selected-bg); box-shadow: none; }
 .ink-dock--rail.ink-dock--rail .ink-dock-item {
   flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ink-rail-icon-gap);
   width: var(--ink-rail-item-w); min-height: var(--ink-rail-item-h); height: auto; margin: 0; padding: 8px 4px;
-  border-radius: var(--ink-r-md); background: transparent; color: var(--ink-nav-off);
+  border-radius: var(--ink-rail-radius, 16px); background: transparent; color: var(--ink-nav-off);
 }
 .ink-dock--rail.ink-dock--rail .ink-dock-item svg { width: var(--ink-rail-icon); height: var(--ink-rail-icon); }
-.ink-dock--rail.ink-dock--rail .ink-dock-label { font-size: var(--ink-fs-nav-label); line-height: 1.25; font-weight: var(--ink-fw-medium); color: var(--ink-nav-off); }
+.ink-dock--rail.ink-dock--rail .ink-dock-label { font-size: var(--ink-fs-nav-label); line-height: var(--ink-rail-label-lh, 1.2); font-weight: var(--ink-fw-medium); color: var(--ink-nav-off); }
 .ink-dock--rail.ink-dock--rail .ink-dock-item[aria-selected="true"],
 .ink-dock--rail.ink-dock--rail .ink-dock-item[aria-selected="true"]:active,
 .ink-dock--rail.ink-dock--rail .ink-dock-item:active { background: transparent; }
@@ -1361,10 +1365,13 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
   .demo-lines i:nth-child(1) { width: 52%; height: 28px; background: var(--ink-surface); }
   .demo-lines i:nth-child(2) { width: 86%; }
   .demo-lines i:nth-child(3) { width: 70%; }
-  .demo-lines.with-rail { padding-left: 96px; }
+  .demo-lines.with-rail { padding: 74px 14px 16px 96px; }
+  .demo-page-header { position: absolute; top: 22px; left: 96px; right: 14px; }
+  .demo-title-box { font-size: var(--ink-fs-title-root); line-height: var(--ink-lh-title-root); font-weight: 600; color: var(--ink-text-primary); }
+  .demo-title-box.is-alt { font-size: var(--ink-fs-title-page); }
   .demo-screen .ink-dock { position: absolute; left: 50%; right: auto; bottom: 12px; transform: translateX(-50%); width: calc(100% - 32px); max-width: 480px; }
   .demo-screen .ink-dock--solid { position: absolute; left: 0; right: 0; bottom: 0; transform: none; width: 100%; max-width: none; }
-  .demo-screen .ink-dock--rail { position: absolute; top: 0; bottom: 0; left: 0; right: auto; transform: none; width: 84px; max-width: 84px; height: 100%; min-height: 0; gap: 8px; padding: 12px 8px 16px; border: 0; border-radius: 0; background: var(--ink-canvas); box-shadow: none; }
+  .demo-screen .ink-dock--rail { position: absolute; top: 0; bottom: 0; left: 0; right: auto; transform: none; width: var(--ink-rail-w); max-width: var(--ink-rail-w); height: 100%; min-height: 0; gap: var(--ink-rail-gap); padding: calc(var(--ink-rail-pad-top, 12px) + env(safe-area-inset-top, 0px)) 8px calc(var(--ink-rail-pad-bottom, 16px) + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 0; background: var(--ink-canvas); box-shadow: none; }
 
   .spec-list { list-style: none; margin: 0; padding: 0; }
   .spec-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; padding: 8px 0; font-size: var(--ink-fs-body); }
@@ -2341,18 +2348,25 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
             </nav>
           </div>
         </div>
-        <div class="ink-card demo-card">
-          <h3>侧边导航栏</h3>
-          <p>宽 84 · 项 68×64 · 单 pill 纵向位移</p>
+        <div class="ink-card demo-card" id="railAlignDemoCard">
+          <h3>侧边导航栏（提取记账位置设计）</h3>
+          <p>首键顶 = 页面标题顶 · <b id="railDemoDy">实测中…</b></p>
           <div class="demo-screen">
+            <div class="demo-page-header" id="railDemoHeader">
+              <div class="demo-title-box" id="railDemoTitle" data-page-title>资产</div>
+            </div>
             <div class="demo-lines with-rail"><i></i><i></i><i></i><i></i></div>
-            <nav class="ink-dock ink-dock--rail" role="tablist" aria-label="侧边导航预览" data-sel="0">
+            <nav class="ink-dock ink-dock--rail" id="railPreviewDock" role="tablist" aria-label="侧边导航预览" data-sel="0" data-rail-align="title" data-rail-title="#railDemoTitle">
               <span class="ink-dock-pill" aria-hidden="true"></span>
               <button class="ink-dock-item" type="button" role="tab" aria-selected="true" data-key="0"><svg><use href="#i-grid"/></svg><span class="ink-dock-label">概览</span></button>
               <button class="ink-dock-item" type="button" role="tab" aria-selected="false" data-key="1"><svg><use href="#i-type"/></svg><span class="ink-dock-label">字阶</span></button>
               <button class="ink-dock-item" type="button" role="tab" aria-selected="false" data-key="2"><svg><use href="#i-layers"/></svg><span class="ink-dock-label">组件</span></button>
               <button class="ink-dock-item" type="button" role="tab" aria-selected="false" data-key="3"><svg><use href="#i-nav"/></svg><span class="ink-dock-label">导航</span></button>
             </nav>
+          </div>
+          <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="ink-btn ink-btn--sm" type="button" id="railDemoTitleToggle">切换标题位置与档位</button>
+            <span class="ink-caption ink-muted" id="railDemoGeom">—</span>
           </div>
         </div>
       </div>
@@ -2367,7 +2381,7 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
             <li><b>悬浮 pill</b><span>宽槽宽−8 · 高槽高−4（基准 44）· r22 · accent-soft（日 α.12 / 夜 α.16）· 无影</span></li>
             <li><b>图标与标签</b><span>图标 22px · 标签 11px 常显（缩放 clamp 11–13.2px）· 间距 2px · 未选 --ink-nav-off / 选中 accent-text</span></li>
             <li><b>实体 solid</b><span>通栏 min-h 65+S · padding 6px 8px 4px · 槽 min-h 54 · 单下划线 18×3 r2（槽底向上 5px）</span></li>
-            <li><b>Rail</b><span>仅 .ink-dock--rail 开启 · 栏宽 84 · 项 68×64 r14 · gap 8 · 图标 24 · 单 pill 含 scrollTop 纵向跟随</span></li>
+            <li><b>Rail</b><span>仅 .ink-dock--rail 开启 · 提取记账 LedgerSideNav：栏宽 84 · 项 68×64 r16 · gap 6 · 图标 24 · 顶内衬 12（可自动对齐页面标题顶）/ 底 16 · 单 pill 纵向跟随</span></li>
             <li><b>中心快捷</b><span>可选 <code>data-dock-action="center"</code>：32px accent 圆徽章 + 18px on-accent 图标；不移动 pill，派发 inkline:dock-action</span></li>
             <li><b>动态让位</b><span><code>--ink-dock-h-actual</code> 由固定主 Dock ResizeObserver 实测写回，页面底部留白自动跟随</span></li>
           </ul>
@@ -2863,8 +2877,160 @@ inkline.dock.refresh(dock);
     dockRafPending = true;
     raf(function () {
       dockRafPending = false;
+      syncAllRailTitleAlign();
       document.querySelectorAll('.ink-dock').forEach(function (dock) { positionDockPill(dock); });
     });
+  }
+
+  /* ---------------- Rail 位置契约：LedgerSideNav 几何 + 首键顶部对齐页面标题顶部 ---------------- */
+  var RAIL_TITLE_SELECTORS = ['[data-page-title]', '.ink-title-root', '.ink-title-page', '.ink-page-title', 'main h1', 'header h1', 'h1'];
+  var railSafeProbe = null;
+  var railTitleRO = null;
+
+  function railSafeAreaTop() {
+    if (!railSafeProbe || !document.documentElement.contains(railSafeProbe)) {
+      railSafeProbe = document.createElement('div');
+      railSafeProbe.setAttribute('aria-hidden', 'true');
+      railSafeProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);pointer-events:none;visibility:hidden;';
+      (document.body || document.documentElement).appendChild(railSafeProbe);
+    }
+    return parseFloat(window.getComputedStyle(railSafeProbe).paddingTop) || 0;
+  }
+
+  function isRailTitleVisible(el, dock) {
+    if (!el || (dock && (el === dock || dock.contains(el)))) return false;
+    var cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || el.closest('[hidden], [inert]')) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function queryRailSelector(sel) {
+    if (!sel) return null;
+    try { return document.querySelector(sel); } catch (e) { return null; }
+  }
+
+  function findRailTitle(dock, explicit) {
+    var t = explicit || null;
+    if (typeof t === 'string') t = queryRailSelector(t);
+    if (!t && explicit) return isRailTitleVisible(t, dock) ? t : null;
+    if (!t) t = queryRailSelector(dock.getAttribute('data-rail-title'));
+    if (t) return isRailTitleVisible(t, dock) ? t : null;
+    for (var i = 0; i < RAIL_TITLE_SELECTORS.length; i++) {
+      var list = document.querySelectorAll(RAIL_TITLE_SELECTORS[i]);
+      for (var j = 0; j < list.length; j++) {
+        if (isRailTitleVisible(list[j], dock)) return list[j];
+      }
+    }
+    return null;
+  }
+
+  function isPinnedToViewport(el) {
+    var node = el;
+    while (node && node !== document.body && node !== document.documentElement) {
+      var cs = window.getComputedStyle(node);
+      if (cs.position === 'fixed') return true;
+      if (cs.position === 'sticky') {
+        var stTop = parseFloat(cs.top);
+        if (!isNaN(stTop) && node.getBoundingClientRect().top <= stTop + 0.5) return true;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  // 统一到 window.scrollY = 0 的参考系；fixed 或已吸顶 sticky（含固定页头内标题）不随 window 滚动，直接取当前视口 top
+  function railTopAtScrollZero(el) {
+    var top = el.getBoundingClientRect().top;
+    return isPinnedToViewport(el) ? top : top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+  }
+
+  function railAlignEnabledByDefault(dock) {
+    if (!dock.classList.contains('ink-dock--rail')) return false;
+    var mode = dock.getAttribute('data-rail-align');
+    if (mode === 'none' || mode === 'manual') return false;
+    if (mode === 'title') return true;
+    return window.getComputedStyle(dock).position === 'fixed';
+  }
+
+  function restoreRailPadTop(dock) {
+    if (dock.__inkRailAlign && dock.__inkRailAlign.savedInline) dock.style.setProperty('--ink-rail-pad-top', dock.__inkRailAlign.savedInline);
+    else dock.style.removeProperty('--ink-rail-pad-top');
+  }
+
+  function applyRailTitleAlign(dock) {
+    if (!dock || !dock.classList.contains('ink-dock--rail')) return null;
+    if (!dock.__inkRailAlign) {
+      dock.__inkRailAlign = { savedInline: dock.style.getPropertyValue('--ink-rail-pad-top'), manualTitle: undefined, force: false, observedTitle: null };
+    }
+    var st = dock.__inkRailAlign;
+    if (!st.force && !railAlignEnabledByDefault(dock)) {
+      restoreRailPadTop(dock);
+      positionDockPill(dock);
+      return null;
+    }
+    var t = findRailTitle(dock, st.manualTitle);
+    if (!t) {
+      restoreRailPadTop(dock);
+      positionDockPill(dock);
+      return null;
+    }
+    var titleTop0 = railTopAtScrollZero(t);
+    var dockTop0 = railTopAtScrollZero(dock);
+    var targetComputedPadTop = titleTop0 - dockTop0 - dock.clientTop;
+    var padVar = Math.max(0, targetComputedPadTop - railSafeAreaTop());
+    var nextVal = padVar.toFixed(2) + 'px';
+    if (dock.style.getPropertyValue('--ink-rail-pad-top') !== nextVal) dock.style.setProperty('--ink-rail-pad-top', nextVal);
+    positionDockPill(dock);
+    if (window.ResizeObserver) {
+      if (!railTitleRO) {
+        railTitleRO = new ResizeObserver(function () { scheduleAllDocks(); });
+      }
+      if (st.observedTitle !== t) {
+        if (st.observedTitle) { try { railTitleRO.unobserve(st.observedTitle); } catch (e) {} }
+        railTitleRO.observe(t);
+        st.observedTitle = t;
+      }
+    }
+    var items = getDockItems(dock);
+    var firstItem = items[0] || null;
+    return {
+      title: t,
+      titleTop: t.getBoundingClientRect().top,
+      itemTop: firstItem ? firstItem.getBoundingClientRect().top : null,
+      titleTopAtRest: titleTop0,
+      padTop: padVar
+    };
+  }
+
+  function syncAllRailTitleAlign() {
+    document.querySelectorAll('.ink-dock--rail').forEach(function (d) {
+      if (railAlignEnabledByDefault(d) || (d.__inkRailAlign && d.__inkRailAlign.force)) applyRailTitleAlign(d);
+      else if (d.__inkRailAlign) { restoreRailPadTop(d); positionDockPill(d); }
+    });
+  }
+
+  function alignRail(dock, title) {
+    if (typeof dock === 'string') dock = document.getElementById(dock);
+    if (!dock) return null;
+    if (!dock.__inkRailAlign) {
+      dock.__inkRailAlign = { savedInline: dock.style.getPropertyValue('--ink-rail-pad-top'), manualTitle: undefined, force: false, observedTitle: null };
+    }
+    dock.__inkRailAlign.force = true;
+    if (title !== undefined) dock.__inkRailAlign.manualTitle = title;
+    return applyRailTitleAlign(dock);
+  }
+
+  function resetRailAlign(dock) {
+    if (typeof dock === 'string') dock = document.getElementById(dock);
+    if (!dock || !dock.__inkRailAlign) return;
+    var st = dock.__inkRailAlign;
+    st.force = false;
+    st.manualTitle = undefined;
+    if (railTitleRO && st.observedTitle) { try { railTitleRO.unobserve(st.observedTitle); } catch (e) {} }
+    st.observedTitle = null;
+    restoreRailPadTop(dock);
+    positionDockPill(dock);
   }
   function selectDock(dock, item) {
     if (typeof dock === 'string') dock = document.getElementById(dock);
@@ -2914,6 +3080,7 @@ inkline.dock.refresh(dock);
       });
       dock.style.setProperty('--dock-idx', String(items.indexOf(selected)));
       if (!dock.getAttribute('data-sel')) dock.setAttribute('data-sel', selected.getAttribute('data-key') || String(items.indexOf(selected)));
+      if (dock.classList.contains('ink-dock--rail')) applyRailTitleAlign(dock);
       positionDockPill(dock, selected);
 
       dock.addEventListener('click', function (ev) {
@@ -3259,11 +3426,18 @@ inkline.dock.refresh(dock);
     selectDock: selectDock,
     dock: {
       refresh: function (dock) {
-        if (dock) { if (typeof dock === 'string') dock = document.getElementById(dock); positionDockPill(dock); }
-        else document.querySelectorAll('.ink-dock').forEach(function (d) { positionDockPill(d); });
+        if (dock) {
+          if (typeof dock === 'string') dock = document.getElementById(dock);
+          if (dock) { applyRailTitleAlign(dock); positionDockPill(dock); }
+        } else {
+          syncAllRailTitleAlign();
+          document.querySelectorAll('.ink-dock').forEach(function (d) { positionDockPill(d); });
+        }
         scheduleAllDocks();
       },
-      position: positionDockPill
+      position: positionDockPill,
+      alignRail: alignRail,
+      resetRailAlign: resetRailAlign
     },
     sheet: { open: openSheet, close: closeSheet },
     toast: toast,
@@ -3366,8 +3540,44 @@ inkline.dock.refresh(dock);
     mainDock.classList.toggle('ink-dock--rail', on);
     railBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     railBtn.textContent = on ? '退出主 Dock 侧边 Rail 预览' : '强制主 Dock 预览侧边 Rail';
+    if (on) {
+      window.inkline.dock.alignRail(mainDock, '#pageTitle');
+    } else {
+      window.inkline.dock.resetRailAlign(mainDock);
+    }
     window.inkline.dock.refresh(mainDock);
   });
+
+  var railPreviewDock = document.getElementById('railPreviewDock');
+  var railDemoTitle = document.getElementById('railDemoTitle');
+  var railDemoHeader = document.getElementById('railDemoHeader');
+  var railDemoToggle = document.getElementById('railDemoTitleToggle');
+  var railDemoAlt = false;
+  function updateRailDemoMetrics() {
+    if (!railPreviewDock || !railDemoTitle) return;
+    window.inkline.dock.alignRail(railPreviewDock, railDemoTitle);
+    requestAnimationFrame(function () {
+      var firstItem = railPreviewDock.querySelector('.ink-dock-item');
+      if (!firstItem) return;
+      var a = firstItem.getBoundingClientRect(), b = railDemoTitle.getBoundingClientRect();
+      var dy = a.top - b.top;
+      document.getElementById('railDemoDy').textContent = 'Δ ' + (Math.abs(dy) < 0.005 ? '0.00' : dy.toFixed(2)) + 'px';
+      document.getElementById('railDemoDy').setAttribute('data-dy', dy.toFixed(3));
+      document.getElementById('railDemoDy').title = '首键 top ' + a.top.toFixed(2) + ' / 标题 top ' + b.top.toFixed(2);
+      var cs = getComputedStyle(railPreviewDock);
+      document.getElementById('railDemoGeom').textContent = '首键 ' + a.top.toFixed(1) + ' = 标题 ' + b.top.toFixed(1) + ' · gap ' + cs.rowGap + ' · r' + parseFloat(getComputedStyle(firstItem).borderRadius);
+    });
+  }
+  if (railDemoToggle) railDemoToggle.addEventListener('click', function () {
+    railDemoAlt = !railDemoAlt;
+    railDemoHeader.style.top = railDemoAlt ? '10px' : '22px';
+    railDemoTitle.classList.toggle('is-alt', railDemoAlt);
+    railDemoTitle.textContent = railDemoAlt ? '明细' : '资产';
+    updateRailDemoMetrics();
+  });
+  document.addEventListener('inkline:select', function () { setTimeout(updateRailDemoMetrics, 60); });
+  document.addEventListener('inkline:scale', function () { setTimeout(updateRailDemoMetrics, 80); });
+  setTimeout(updateRailDemoMetrics, 120);
 
   document.querySelectorAll('[data-jump]').forEach(function (link) {
     link.addEventListener('click', function (ev) {

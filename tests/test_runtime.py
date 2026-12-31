@@ -172,6 +172,120 @@ def run():
         ok(st["topOpen"] and st["activeInTop"], "关闭非底层顺序（先关底层）时顶层保持打开且焦点不落入 inert 背景")
         page.keyboard.press("Escape")
 
+        # 4.5 提取自用记账 LedgerSideNav 位置几何 + 首键顶部对齐页面标题
+        page.evaluate("window.scrollTo(0, 0)")
+        rail_geom = page.evaluate("""() => {
+          const host = document.createElement('div');
+          host.id = 'railTestHost';
+          host.innerHTML = `
+            <div id="rtFixedHeader" style="position:fixed;top:0;left:120px;right:0;padding-top:18px;z-index:50;background:var(--ink-canvas)"><div id="rtFixedTitle" class="ink-title-root">固定标题</div></div>
+            <div id="rtDocTitle" class="ink-title-root" style="margin-top:340px">文档标题</div>
+            <div class="ink-mask" id="rtDummy"></div>
+            <nav class="ink-dock ink-dock--rail" id="rtAuto" data-rail-title="#rtDocTitle" style="--ink-rail-pad-top: 34px" role="tablist">
+              <span class="ink-dock-pill" aria-hidden="true"></span>
+              <button class="ink-dock-item" aria-selected="true"><svg></svg><span class="ink-dock-label">一</span></button>
+              <button class="ink-dock-item" aria-selected="false"><svg></svg><span class="ink-dock-label">二</span></button>
+            </nav>`;
+          document.body.appendChild(host);
+          const d = document.getElementById('rtAuto');
+          d.setAttribute('data-rail-align', 'title');
+          window.inkline.dock.refresh(d);
+          const first = d.querySelector('.ink-dock-item');
+          const cs = getComputedStyle(d), ics = getComputedStyle(first);
+          return {
+            gap: cs.rowGap,
+            r: ics.borderRadius,
+            pillR: getComputedStyle(d.querySelector('.ink-dock-pill')).borderRadius,
+            padBottom: cs.paddingBottom,
+            itemTop: first.getBoundingClientRect().top,
+            docTitleTop: document.getElementById('rtDocTitle').getBoundingClientRect().top,
+            labelLh: parseFloat(getComputedStyle(first.querySelector('.ink-dock-label')).lineHeight) / parseFloat(getComputedStyle(first.querySelector('.ink-dock-label')).fontSize),
+          };
+        }""")
+        ok(abs(float(rail_geom["gap"][:-2]) - 6) < 0.1 and rail_geom["r"] == "16px" and rail_geom["pillR"] == "16px"
+           and abs(rail_geom["labelLh"] - 1.2) < 0.05 and rail_geom["padBottom"] == "16px",
+           f"Rail 提取 LedgerSideNav 几何（gap {rail_geom['gap']} / r {rail_geom['r']} / 标签行高 1.2 / 底内衬 16）")
+
+        ok(abs(rail_geom["itemTop"] - rail_geom["docTitleTop"]) < 0.5,
+           f"首键顶部对齐文档流页面标题顶部（首键 {rail_geom['itemTop']:.2f} vs 标题 {rail_geom['docTitleTop']:.2f}）")
+
+        # 滚动后首键保持初始标题位置不动，滚回顶部仍与标题重合
+        page.evaluate("window.scrollTo(0, 200)")
+        page.wait_for_timeout(150)
+        sc_rail = page.evaluate("""() => {
+          const d = document.getElementById('rtAuto');
+          window.inkline.dock.alignRail(d, document.getElementById('rtDocTitle'));
+          return {itemTop: d.querySelector('.ink-dock-item').getBoundingClientRect().top, padTop: parseFloat(d.style.getPropertyValue('--ink-rail-pad-top'))};
+        }""")
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(150)
+        back_rail = page.evaluate("""() => ({
+          itemTop: document.querySelector('#rtAuto .ink-dock-item').getBoundingClientRect().top,
+          titleTop: document.getElementById('rtDocTitle').getBoundingClientRect().top,
+        })""")
+        ok(abs(sc_rail["itemTop"] - rail_geom["docTitleTop"]) < 0.5 and abs(back_rail["itemTop"] - back_rail["titleTop"]) < 0.5,
+           "页面滚动后调用对齐仍锁定标题初始位置，滚回顶部严格重合")
+
+        # fixed 页头内标题对齐 + alignRail selector + resetRailAlign 恢复业务 inline 值
+        fx_rail = page.evaluate("""() => {
+          const d = document.getElementById('rtAuto');
+          const r1 = window.inkline.dock.alignRail('rtAuto', '#rtFixedTitle');
+          return {dy: r1.itemTop - r1.titleTop, itemTop: r1.itemTop, titleTop: r1.titleTop};
+        }""")
+        ok(abs(fx_rail["dy"]) < 0.5 and abs(fx_rail["itemTop"] - 18) < 1.5, f"固定页头标题经 alignRail(id, selector) 精确对齐（Δ={fx_rail['dy']:.2f}）")
+
+        reset_rail = page.evaluate("""() => {
+          const d = document.getElementById('rtAuto');
+          window.inkline.dock.resetRailAlign(d);
+          return {padTopVar: d.style.getPropertyValue('--ink-rail-pad-top'), itemTop: d.querySelector('.ink-dock-item').getBoundingClientRect().top};
+        }""")
+        ok(reset_rail["padTopVar"] == "34px" and abs(reset_rail["itemTop"] - 34) < 0.5, "resetRailAlign 恢复业务原 inline --ink-rail-pad-top 与滑块位置")
+
+        # data-rail-align="none" 与无可见标题回退
+        none_rail = page.evaluate("""() => {
+          const d = document.createElement('nav');
+          d.className = 'ink-dock ink-dock--rail';
+          d.id = 'rtNone';
+          d.setAttribute('data-rail-align', 'none');
+          d.innerHTML = '<span class="ink-dock-pill"></span><button class="ink-dock-item">A</button>';
+          document.body.appendChild(d);
+          window.inkline.dock.refresh(d);
+          const t = d.querySelector('.ink-dock-item').getBoundingClientRect().top;
+          d.remove();
+          return t;
+        }""")
+        ok(abs(none_rail - 12) < 0.5, "data-rail-align=none 时不做标题对齐，保持 12px 默认顶部内衬")
+
+        # 显式切换 rail 后 ArrowDown 键盘移动与 pill 跟随
+        page.evaluate("""() => {
+          const d = document.createElement('nav');
+          d.className = 'ink-dock ink-dock--rail';
+          d.id = 'rtKb';
+          d.setAttribute('data-rail-align', 'none');
+          d.innerHTML = '<button class="ink-dock-item" data-key="a">A</button><button class="ink-dock-item" data-key="b">B</button>';
+          document.body.appendChild(d);
+          window.inkline.initDocks(document);
+          d.querySelector('[data-key=a]').focus();
+        }""")
+        page.keyboard.press("ArrowDown")
+        kb_rail = page.evaluate("""() => {
+          const d = document.getElementById('rtKb');
+          const sel = d.querySelector('[aria-selected=true]').dataset.key;
+          const firstTop = d.querySelectorAll('.ink-dock-item')[1].getBoundingClientRect().top - d.getBoundingClientRect().top;
+          const pillY = parseFloat(d.style.getPropertyValue('--dock-y'));
+          d.remove();
+          return {sel, diff: Math.abs(firstTop - pillY)};
+        }""")
+        ok(kb_rail["sel"] == "b" and kb_rail["diff"] < 0.5, "Rail 纵向 ArrowDown 选中下一槽且单滑块 y 精确跟随")
+
+        page.evaluate("""() => {
+          document.getElementById('rtAuto').remove();
+          document.getElementById('rtFixedHeader').remove();
+          document.getElementById('rtDocTitle').remove();
+          document.getElementById('rtDummy').remove();
+          window.scrollTo(0, 0);
+        }""")
+
         # 5. selectDock 容错与 Dock 行为
         r = page.evaluate("""() => {
           try { window.inkline.selectDock('not-exist-dock', null); } catch (e) { return 'throw:' + e.message; }

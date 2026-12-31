@@ -423,8 +423,160 @@
     dockRafPending = true;
     raf(function () {
       dockRafPending = false;
+      syncAllRailTitleAlign();
       document.querySelectorAll('.ink-dock').forEach(function (dock) { positionDockPill(dock); });
     });
+  }
+
+  /* ---------------- Rail 位置契约：LedgerSideNav 几何 + 首键顶部对齐页面标题顶部 ---------------- */
+  var RAIL_TITLE_SELECTORS = ['[data-page-title]', '.ink-title-root', '.ink-title-page', '.ink-page-title', 'main h1', 'header h1', 'h1'];
+  var railSafeProbe = null;
+  var railTitleRO = null;
+
+  function railSafeAreaTop() {
+    if (!railSafeProbe || !document.documentElement.contains(railSafeProbe)) {
+      railSafeProbe = document.createElement('div');
+      railSafeProbe.setAttribute('aria-hidden', 'true');
+      railSafeProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);pointer-events:none;visibility:hidden;';
+      (document.body || document.documentElement).appendChild(railSafeProbe);
+    }
+    return parseFloat(window.getComputedStyle(railSafeProbe).paddingTop) || 0;
+  }
+
+  function isRailTitleVisible(el, dock) {
+    if (!el || (dock && (el === dock || dock.contains(el)))) return false;
+    var cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || el.closest('[hidden], [inert]')) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function queryRailSelector(sel) {
+    if (!sel) return null;
+    try { return document.querySelector(sel); } catch (e) { return null; }
+  }
+
+  function findRailTitle(dock, explicit) {
+    var t = explicit || null;
+    if (typeof t === 'string') t = queryRailSelector(t);
+    if (!t && explicit) return isRailTitleVisible(t, dock) ? t : null;
+    if (!t) t = queryRailSelector(dock.getAttribute('data-rail-title'));
+    if (t) return isRailTitleVisible(t, dock) ? t : null;
+    for (var i = 0; i < RAIL_TITLE_SELECTORS.length; i++) {
+      var list = document.querySelectorAll(RAIL_TITLE_SELECTORS[i]);
+      for (var j = 0; j < list.length; j++) {
+        if (isRailTitleVisible(list[j], dock)) return list[j];
+      }
+    }
+    return null;
+  }
+
+  function isPinnedToViewport(el) {
+    var node = el;
+    while (node && node !== document.body && node !== document.documentElement) {
+      var cs = window.getComputedStyle(node);
+      if (cs.position === 'fixed') return true;
+      if (cs.position === 'sticky') {
+        var stTop = parseFloat(cs.top);
+        if (!isNaN(stTop) && node.getBoundingClientRect().top <= stTop + 0.5) return true;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  // 统一到 window.scrollY = 0 的参考系；fixed 或已吸顶 sticky（含固定页头内标题）不随 window 滚动，直接取当前视口 top
+  function railTopAtScrollZero(el) {
+    var top = el.getBoundingClientRect().top;
+    return isPinnedToViewport(el) ? top : top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+  }
+
+  function railAlignEnabledByDefault(dock) {
+    if (!dock.classList.contains('ink-dock--rail')) return false;
+    var mode = dock.getAttribute('data-rail-align');
+    if (mode === 'none' || mode === 'manual') return false;
+    if (mode === 'title') return true;
+    return window.getComputedStyle(dock).position === 'fixed';
+  }
+
+  function restoreRailPadTop(dock) {
+    if (dock.__inkRailAlign && dock.__inkRailAlign.savedInline) dock.style.setProperty('--ink-rail-pad-top', dock.__inkRailAlign.savedInline);
+    else dock.style.removeProperty('--ink-rail-pad-top');
+  }
+
+  function applyRailTitleAlign(dock) {
+    if (!dock || !dock.classList.contains('ink-dock--rail')) return null;
+    if (!dock.__inkRailAlign) {
+      dock.__inkRailAlign = { savedInline: dock.style.getPropertyValue('--ink-rail-pad-top'), manualTitle: undefined, force: false, observedTitle: null };
+    }
+    var st = dock.__inkRailAlign;
+    if (!st.force && !railAlignEnabledByDefault(dock)) {
+      restoreRailPadTop(dock);
+      positionDockPill(dock);
+      return null;
+    }
+    var t = findRailTitle(dock, st.manualTitle);
+    if (!t) {
+      restoreRailPadTop(dock);
+      positionDockPill(dock);
+      return null;
+    }
+    var titleTop0 = railTopAtScrollZero(t);
+    var dockTop0 = railTopAtScrollZero(dock);
+    var targetComputedPadTop = titleTop0 - dockTop0 - dock.clientTop;
+    var padVar = Math.max(0, targetComputedPadTop - railSafeAreaTop());
+    var nextVal = padVar.toFixed(2) + 'px';
+    if (dock.style.getPropertyValue('--ink-rail-pad-top') !== nextVal) dock.style.setProperty('--ink-rail-pad-top', nextVal);
+    positionDockPill(dock);
+    if (window.ResizeObserver) {
+      if (!railTitleRO) {
+        railTitleRO = new ResizeObserver(function () { scheduleAllDocks(); });
+      }
+      if (st.observedTitle !== t) {
+        if (st.observedTitle) { try { railTitleRO.unobserve(st.observedTitle); } catch (e) {} }
+        railTitleRO.observe(t);
+        st.observedTitle = t;
+      }
+    }
+    var items = getDockItems(dock);
+    var firstItem = items[0] || null;
+    return {
+      title: t,
+      titleTop: t.getBoundingClientRect().top,
+      itemTop: firstItem ? firstItem.getBoundingClientRect().top : null,
+      titleTopAtRest: titleTop0,
+      padTop: padVar
+    };
+  }
+
+  function syncAllRailTitleAlign() {
+    document.querySelectorAll('.ink-dock--rail').forEach(function (d) {
+      if (railAlignEnabledByDefault(d) || (d.__inkRailAlign && d.__inkRailAlign.force)) applyRailTitleAlign(d);
+      else if (d.__inkRailAlign) { restoreRailPadTop(d); positionDockPill(d); }
+    });
+  }
+
+  function alignRail(dock, title) {
+    if (typeof dock === 'string') dock = document.getElementById(dock);
+    if (!dock) return null;
+    if (!dock.__inkRailAlign) {
+      dock.__inkRailAlign = { savedInline: dock.style.getPropertyValue('--ink-rail-pad-top'), manualTitle: undefined, force: false, observedTitle: null };
+    }
+    dock.__inkRailAlign.force = true;
+    if (title !== undefined) dock.__inkRailAlign.manualTitle = title;
+    return applyRailTitleAlign(dock);
+  }
+
+  function resetRailAlign(dock) {
+    if (typeof dock === 'string') dock = document.getElementById(dock);
+    if (!dock || !dock.__inkRailAlign) return;
+    var st = dock.__inkRailAlign;
+    st.force = false;
+    st.manualTitle = undefined;
+    if (railTitleRO && st.observedTitle) { try { railTitleRO.unobserve(st.observedTitle); } catch (e) {} }
+    st.observedTitle = null;
+    restoreRailPadTop(dock);
+    positionDockPill(dock);
   }
   function selectDock(dock, item) {
     if (typeof dock === 'string') dock = document.getElementById(dock);
@@ -474,6 +626,7 @@
       });
       dock.style.setProperty('--dock-idx', String(items.indexOf(selected)));
       if (!dock.getAttribute('data-sel')) dock.setAttribute('data-sel', selected.getAttribute('data-key') || String(items.indexOf(selected)));
+      if (dock.classList.contains('ink-dock--rail')) applyRailTitleAlign(dock);
       positionDockPill(dock, selected);
 
       dock.addEventListener('click', function (ev) {
@@ -819,11 +972,18 @@
     selectDock: selectDock,
     dock: {
       refresh: function (dock) {
-        if (dock) { if (typeof dock === 'string') dock = document.getElementById(dock); positionDockPill(dock); }
-        else document.querySelectorAll('.ink-dock').forEach(function (d) { positionDockPill(d); });
+        if (dock) {
+          if (typeof dock === 'string') dock = document.getElementById(dock);
+          if (dock) { applyRailTitleAlign(dock); positionDockPill(dock); }
+        } else {
+          syncAllRailTitleAlign();
+          document.querySelectorAll('.ink-dock').forEach(function (d) { positionDockPill(d); });
+        }
         scheduleAllDocks();
       },
-      position: positionDockPill
+      position: positionDockPill,
+      alignRail: alignRail,
+      resetRailAlign: resetRailAlign
     },
     sheet: { open: openSheet, close: closeSheet },
     toast: toast,

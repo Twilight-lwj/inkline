@@ -611,19 +611,19 @@ body[data-nav="solid"] .ink-toast { bottom: calc(81px + env(safe-area-inset-bott
   position: fixed; top: 0; bottom: 0; left: 0; right: auto; transform: none;
   flex-direction: column; justify-content: flex-start; align-items: center; gap: var(--ink-rail-gap);
   width: var(--ink-rail-w); max-width: var(--ink-rail-w); min-height: 0; height: auto;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 8px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--ink-rail-pad-top, 12px) + env(safe-area-inset-top, 0px)) 8px calc(var(--ink-rail-pad-bottom, 16px) + env(safe-area-inset-bottom, 0px));
   border: 0; border-radius: 0; background: var(--ink-canvas); box-shadow: none;
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
 }
 .ink-dock--rail.ink-dock--rail::-webkit-scrollbar { display: none; }
-.ink-dock--rail.ink-dock--rail .ink-dock-pill { display: block; border-radius: var(--ink-r-md); background: var(--ink-rail-selected-bg); box-shadow: none; }
+.ink-dock--rail.ink-dock--rail .ink-dock-pill { display: block; border-radius: var(--ink-rail-radius, 16px); background: var(--ink-rail-selected-bg); box-shadow: none; }
 .ink-dock--rail.ink-dock--rail .ink-dock-item {
   flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ink-rail-icon-gap);
   width: var(--ink-rail-item-w); min-height: var(--ink-rail-item-h); height: auto; margin: 0; padding: 8px 4px;
-  border-radius: var(--ink-r-md); background: transparent; color: var(--ink-nav-off);
+  border-radius: var(--ink-rail-radius, 16px); background: transparent; color: var(--ink-nav-off);
 }
 .ink-dock--rail.ink-dock--rail .ink-dock-item svg { width: var(--ink-rail-icon); height: var(--ink-rail-icon); }
-.ink-dock--rail.ink-dock--rail .ink-dock-label { font-size: var(--ink-fs-nav-label); line-height: 1.25; font-weight: var(--ink-fw-medium); color: var(--ink-nav-off); }
+.ink-dock--rail.ink-dock--rail .ink-dock-label { font-size: var(--ink-fs-nav-label); line-height: var(--ink-rail-label-lh, 1.2); font-weight: var(--ink-fw-medium); color: var(--ink-nav-off); }
 .ink-dock--rail.ink-dock--rail .ink-dock-item[aria-selected="true"],
 .ink-dock--rail.ink-dock--rail .ink-dock-item[aria-selected="true"]:active,
 .ink-dock--rail.ink-dock--rail .ink-dock-item:active { background: transparent; }

@@ -7,7 +7,7 @@
 - **4 套收支色板 × 方向翻转**：`soft / vivid / report / ink` × 默认红收绿支 / 可切红支绿收；`--ink-income/expense(-soft/-text)` 纯 CSS 交换，涨跌色 `.is-pos/.is-neg` 解耦不翻转。
 - **记账字阶与真实显示缩放（2.1.0）**：记账系统字体栈 + 金额 `tabular-nums`，**12 个兼容字阶类 + 9 个新增语义角色类**（根页头 23/600/1.3、带返回页头 18/600/1.3、区块与弹层标题 16/600/1.25、列表标题 14/500/1.3、正文 14/400/1.25、大正文 15/400/1.28、辅助 12/400、元信息 11/400、角标 10/400；金额 34/24/20/16 w600）；行高全部改为**无单位倍数**、字距统一 `0`、常规标题与金额不再默认 w700；根字号解耦为 `html { font-size: 100% }`（1rem 恢复浏览器默认 16px，不随 font-scale 漂移）；移除 ≥840px 字阶自动上浮，`fontScaleProvider` 8 档 `-3…4`（0.80–1.32）+ 自定义 0.7–1.5 互斥规则、`UIScaleService` Web 设备补偿，绝不使用 `noScaling`。
 - **三档按钮与场景规范（2.1.0）**：尺寸（`--lg` / 默认中 / `--sm`）与颜色（`--solid` / `--primary` / 默认描边 / `--ghost` / `--danger`）**完全正交**——大按钮基准 ≥48px（`max(48px, 48×ui-scale)`，不会被设备补偿压回 44）、13/600、r14、min-width 120；中按钮最小高 44、13/500、r14（单独 `--solid` 同为中档 13/500，不再硬写 14px w600）；小按钮 **34 视觉壳 + 居中伪元素 ≥44×44 点击热区**、12/500、r10，配 `.ink-btn-group`（横 8 / 纵 10 间距）防热区重叠；附大按钮 6 场景、小按钮 7 场景、五问决策树与弹窗左取消右确认规则。
-- **三形态单滑块导航**：悬浮 56 高 r28 外壳 + 44 高 r22 `accent-soft` 滑块、实体 18×3 单下划线横移、Rail 单滑块纵向位移；常显标签、roving tabindex、可选 `data-dock-action="center"`「记一笔」命令按钮。
+- **三形态单滑块导航**：悬浮 56 高 r28 外壳 + 44 高 r22 `accent-soft` 滑块、实体 18×3 单下划线横移、Rail 单滑块纵向位移（位置几何提取自用记账 `LedgerSideNav`：84 栏宽 / 68×64 槽 / r16 / 项距 6 / 顶 12 底 16，支持首键顶部自动对齐页面标题顶部）；常显标签、roving tabindex、可选 `data-dock-action="center"`「记一笔」命令按钮。
 - **材质与无障碍**：白天轻环境影、`shadow-dock/sheet/thumb`、带 `@supports` 实色回退的毛玻璃、夜间不反色的纸张小票（4+4 虚线 + 6px/12px 无残齿撕边）；弱字 ≥4.5、热区 ≥44、`:focus-visible` 内缩防裁、弹层 focus trap + 背景 inert、Toast `aria-live`、完整 reduced-motion 降级。
 - **自包含演示页**：`index.html` 内联 tokens / CSS / JS，无外部 CSS/JS 请求，`file://` 直接打开即用。
 
@@ -99,6 +99,8 @@ inkline.toast('已保存');
 | `inkline.selectDock(dock, item)` | 选中普通 tab，更新 aria/roving tabindex/`--dock-idx`/`data-sel` 并重测 pill，派发 `inkline:select` |
 | `inkline.initDocks(scope)` | 初始化或补扫新增的 `.ink-dock`（已绑定自动跳过） |
 | `inkline.dock.refresh(dock?)` | 手动重测指定或全部可见 Dock 滑块（切换 Rail/solid 类后调用） |
+| `inkline.dock.alignRail(dock?, title?)` | 开启并立即对齐 Rail 首键顶部到页面标题顶部（`title` 支持元素/选择器；fixed 主 Rail 默认自动对齐，`data-rail-align` / `data-rail-title` 可控） |
+| `inkline.dock.resetRailAlign(dock?)` | 关闭该 Rail 的手动强制对齐并恢复业务原 inline `--ink-rail-pad-top`（默认 12px） |
 | `inkline.sheet.open(idOrEl)` / `close(idOrEl?)` | 打开/关闭无障碍弹层（`close()` 不传参时关最上层） |
 | `inkline.toast(message, ms?)` | 复用或创建 `#inkToast` 轻提示 |
 | `inkline.paper.refresh()` | 立即重算所有 `.ink-paper--tear` 撕边 |
