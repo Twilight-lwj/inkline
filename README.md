@@ -3,7 +3,7 @@
 一套**零依赖、纯 CSS + 原生 JS** 的移动优先 UI 设计规范。2.0 融合记账视觉语言与 inkline 滑块基因：全部令牌以 `--ink-*` 命名，可直接嵌入网页、静态页或 WebView，断网离线同样可用。
 
 - **灰底白卡双主题**：日间画布 `#F5F6F7` → 白卡 `#FFFFFF` → 卡内软面 `#F3F4F5`；夜间 `#000` → `#242424` → `#2E2E2E` 正向提亮；逐组件重映射避免白融一片。
-- **27+1 主题色块**：27 个记账主题色 + 第 28 兼容色墨线靛蓝 `#3F49AD`，默认蜜金 `#F8C91C`；色块用 `--ink-accent`，文字用四底 ≥4.5 的 `--ink-accent-text`，实色前景按白/深 WCAG 对比取高者；支持任意自定义 HEX 与 localStorage。
+- **27+1 主题色块**：27 个记账主题色 + 第 28 兼容色墨线靛蓝 `#3F49AD`，默认原靛蓝（墨线靛蓝）`#3F49AD`（蜜金 `#F8C91C` 保留在 27 色卡中可切换）；色块用 `--ink-accent`，文字用四底 ≥4.5 的 `--ink-accent-text`，实色前景按白/深 WCAG 对比取高者；支持任意自定义 HEX 与 localStorage。
 - **4 套收支色板 × 方向翻转**：`soft / vivid / report / ink` × 默认红收绿支 / 可切红支绿收；`--ink-income/expense(-soft/-text)` 纯 CSS 交换，涨跌色 `.is-pos/.is-neg` 解耦不翻转。
 - **系统字阶与真实显示缩放**：记账系统字体栈 + `tabular-nums`，11+1 字阶，移除 ≥840px 字阶自动上浮；`fontScaleProvider` 8 档 `-3…4`（0.80–1.32）+ 自定义 0.7–1.5 互斥规则、`UIScaleService` Web 设备补偿；绝不使用 `noScaling` 锁死无障碍缩放。
 - **三形态单滑块导航**：悬浮 56 高 r28 外壳 + 44 高 r22 `accent-soft` 滑块、实体 18×3 单下划线横移、Rail 单滑块纵向位移；常显标签、roving tabindex、可选 `data-dock-action="center"`「记一笔」命令按钮。
@@ -78,8 +78,8 @@ inkline.toast('已保存');
 | `inkline.nav.get/set/apply` | `float` / `solid`；记忆键 `inkline_nav_v1`；`float` 移除 `body[data-nav]` |
 | `inkline.accent.list()` / `.presets` | 返回 28 项预设数组 `{ key, label, hex }`（`list()` 返回副本） |
 | `inkline.accent.get()` / `getKey()` | 当前大写 `#RRGGBB`；预设 key（自定义色时 `null`） |
-| `inkline.accent.set(value)` | 支持预设 key、0–27 序号、3/6 位 HEX；成功写 7 个内联派生变量、LS 键 `inkline_accent_v1` 与 `data-accent` 并返回 hex，派发 `inkline:accent`；非法返回 `null` 不改色 |
-| `inkline.accent.reset()` / `compute(hex)` | 恢复蜜金 / 纯函数预计算派生令牌（不写入页面） |
+| `inkline.accent.set(value)` | 支持预设 key、0–27 序号、3/6 位 HEX；成功写 7 个内联派生变量、LS 键 `inkline_accent_v2` 与 `data-accent` 并返回 hex，派发 `inkline:accent`；非法返回 `null` 不改色 |
+| `inkline.accent.reset()` / `compute(hex)` | 恢复墨线靛蓝 `#3F49AD` / 纯函数预计算派生令牌（不写入页面） |
 | `inkline.income.get()` | `{ palette, incomeIsRed, scheme }` |
 | `inkline.income.set(opts)` | `{ palette, incomeIsRed }` 或 `{ scheme: 'income-red' \| 'expense-red' }` 部分更新；写两个 `data-income-*` 属性与 LS，派发 `inkline:income` |
 | `inkline.income.setPalette` / `setRedIncome` / `setScheme` | 便捷方法（分别切色板、布尔红收、scheme 字符串） |

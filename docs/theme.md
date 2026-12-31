@@ -35,8 +35,8 @@
 ## 2. 27+1 主题色块（core03）
 
 - 预设：`inkline.accent.list()` / `inkline.accent.presets` 返回 28 项 `{ key, label, hex }`。前 27 项依次为蜜金、橙、绿（青）、紫、粉、蓝、薄荷、沙、薰衣草、天蓝、暖橙、薄荷绿、玫瑰金、深蓝、枫叶红、祖母绿、薰衣草紫、琥珀、胭脂、靛蓝、橄榄绿、珊瑚、深绿、堇紫、落日、孔雀青、青柠；第 28 项 `inklineIndigo = #3F49AD`（原墨线靛蓝兼容色）。
-- 默认色：`#F8C91C`（蜜金）。`--ink-brand: #3F49AD` 固定不变。
-- 存储与属性：localStorage 键 `inkline_accent_v1`；`<html data-accent="#RRGGBB">` 统一保存大写规范 hex。
+- 默认色：`#3F49AD`（墨线靛蓝 / 原靛蓝，`inklineIndigo`）；蜜金 `#F8C91C` 保留为可切换预设。`--ink-brand: #3F49AD` 固定不变。
+- 存储与属性：localStorage 键 `inkline_accent_v2`；`<html data-accent="#RRGGBB">` 统一保存大写规范 hex。
 
 ### 2.1 令牌契约
 

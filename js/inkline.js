@@ -9,7 +9,7 @@
 
   var LS_THEME = 'inkline_theme_v1';
   var LS_NAV = 'inkline_nav_v1';
-  var LS_ACCENT = 'inkline_accent_v1';
+  var LS_ACCENT = 'inkline_accent_v2';
   var LS_INCOME_PALETTE = 'inkline_income_palette_v1';
   var LS_INCOME_SCHEME = 'inkline_income_scheme_v1';
   var LS_FONT_LEVEL = 'inkline_font_scale_level_v1';
@@ -90,7 +90,7 @@
     { key: 'lime', label: '青柠', hex: '#CDDC39' },
     { key: 'inklineIndigo', label: '墨线靛蓝', hex: '#3F49AD' }
   ];
-  var accentHex = '#F8C91C';
+  var accentHex = '#3F49AD';
 
   function hexToRgb(hex) {
     if (typeof hex !== 'string') return null;
@@ -234,8 +234,8 @@
     return hex;
   }
   function initAccent() {
-    var initial = read(LS_ACCENT) || root.getAttribute('data-accent') || 'honey';
-    if (!setAccent(initial, true)) setAccent('honey', true);
+    var initial = read(LS_ACCENT) || root.getAttribute('data-accent') || 'inklineIndigo';
+    if (!setAccent(initial, true)) setAccent('inklineIndigo', true);
   }
 
   /* ---------------- 收支色板与方向（纯 CSS 交换语义槽） ---------------- */
@@ -769,7 +769,7 @@
       get: function () { return accentHex; },
       getKey: function () { return accentKeyForHex(accentHex); },
       set: setAccent,
-      reset: function () { return setAccent('honey'); },
+      reset: function () { return setAccent('inklineIndigo'); },
       compute: computeAccentTokens
     },
     income: {

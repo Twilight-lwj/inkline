@@ -56,11 +56,11 @@
 
 ```html
 <div class="ink-swatch-grid" role="group" aria-label="主题色卡">
-  <button type="button" class="ink-swatch" data-accent-set="honey" aria-pressed="true"
-          style="--swatch-color:#F8C91C;--swatch-ink:#25282C">
+  <button type="button" class="ink-swatch" data-accent-set="inklineIndigo" aria-pressed="true"
+          style="--swatch-color:#3F49AD;--swatch-ink:#FFFFFF">
     <span class="ink-swatch__preview" aria-hidden="true">Aa</span>
-    <span class="ink-swatch__name">蜜金</span>
-    <span class="ink-swatch__hex">#F8C91C</span>
+    <span class="ink-swatch__name">墨线靛蓝</span>
+    <span class="ink-swatch__hex">#3F49AD</span>
   </button>
 </div>
 ```

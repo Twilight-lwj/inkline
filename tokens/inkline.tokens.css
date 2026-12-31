@@ -226,19 +226,19 @@
   --ink-paper-lh: 1.45;
 }
 
-/* ---- 品牌与主题色（默认蜜金；JS 写 7 个内联派生变量） ---- */
+/* ---- 品牌与主题色（默认原靛蓝/墨线靛蓝 #3F49AD；JS 写 7 个内联派生变量） ---- */
 :root {
   --ink-brand: #3F49AD;
-  --ink-accent: #F8C91C;
-  --ink-accent-rgb: 248, 201, 28;
-  --ink-accent-hover: #EEBD07;
-  --ink-accent-pressed: #D5A907;
-  --ink-accent-text-light: #856904;
-  --ink-accent-text-dark: #F8C91C;
+  --ink-accent: #3F49AD;
+  --ink-accent-rgb: 63, 73, 173;
+  --ink-accent-hover: #374097;
+  --ink-accent-pressed: #303884;
+  --ink-accent-text-light: #3F49AD;
+  --ink-accent-text-dark: #878ED3;
   --ink-accent-soft: rgba(var(--ink-accent-rgb), .12);
   --ink-accent-softer: rgba(var(--ink-accent-rgb), .06);
   --ink-accent-soft-line: rgba(var(--ink-accent-rgb), .26);
-  --ink-on-accent: #25282C;
+  --ink-on-accent: #FFFFFF;
   --ink-accent-text: var(--ink-accent-text-light);
 
   /* 旧 primary 别名：primary 本身为实色填充，文字请用 primary-ink / accent-text */
