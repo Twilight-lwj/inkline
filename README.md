@@ -1,15 +1,18 @@
 # inkline · 墨线设计系统
 
-一套**独立可复用**的移动优先 UI 设计规范：全部令牌以 `--ink-*` 命名，零依赖、纯 CSS + 原生 JS，可直接嵌入任意网页或应用。
+一套**零依赖、纯 CSS + 原生 JS** 的移动优先 UI 设计规范。2.0 融合记账视觉语言与 inkline 滑块基因：全部令牌以 `--ink-*` 命名，可直接嵌入网页、静态页或 WebView，断网离线同样可用。
 
-- **双主题**：日间 / 夜间，全部颜色、阴影、焦点环成对定义
-- **一套字阶**：11 个角色（6 文本 + 5 数值），4 档字重，≥840px 自动上浮
-- **三种导航**：悬浮导航栏（胶囊 Dock）、实体导航栏（通栏 + 短下划线）、侧边导航栏（左侧 Rail）
-- **组件库**：卡片、指标卡、胶囊、状态胶囊、按钮、输入框、分段控件、列表、弹层 / 底部抽屉、Toast
+- **灰底白卡双主题**：日间画布 `#F5F6F7` → 白卡 `#FFFFFF` → 卡内软面 `#F3F4F5`；夜间 `#000` → `#242424` → `#2E2E2E` 正向提亮；逐组件重映射避免白融一片。
+- **27+1 主题色块**：27 个记账主题色 + 第 28 兼容色墨线靛蓝 `#3F49AD`，默认蜜金 `#F8C91C`；色块用 `--ink-accent`，文字用四底 ≥4.5 的 `--ink-accent-text`，实色前景按白/深 WCAG 对比取高者；支持任意自定义 HEX 与 localStorage。
+- **4 套收支色板 × 方向翻转**：`soft / vivid / report / ink` × 默认红收绿支 / 可切红支绿收；`--ink-income/expense(-soft/-text)` 纯 CSS 交换，涨跌色 `.is-pos/.is-neg` 解耦不翻转。
+- **系统字阶与真实显示缩放**：记账系统字体栈 + `tabular-nums`，11+1 字阶，移除 ≥840px 字阶自动上浮；`fontScaleProvider` 8 档 `-3…4`（0.80–1.32）+ 自定义 0.7–1.5 互斥规则、`UIScaleService` Web 设备补偿；绝不使用 `noScaling` 锁死无障碍缩放。
+- **三形态单滑块导航**：悬浮 56 高 r28 外壳 + 44 高 r22 `accent-soft` 滑块、实体 18×3 单下划线横移、Rail 单滑块纵向位移；常显标签、roving tabindex、可选 `data-dock-action="center"`「记一笔」命令按钮。
+- **材质与无障碍**：白天轻环境影、`shadow-dock/sheet/thumb`、带 `@supports` 实色回退的毛玻璃、夜间不反色的纸张小票（4+4 虚线 + 6px/12px 无残齿撕边）；弱字 ≥4.5、热区 ≥44、`:focus-visible` 内缩防裁、弹层 focus trap + 背景 inert、Toast `aria-live`、完整 reduced-motion 降级。
+- **自包含演示页**：`index.html` 内联 tokens / CSS / JS，无外部 CSS/JS 请求，`file://` 直接打开即用。
 
 ## 快速开始
 
-引入两个文件即可：
+引入三个文件即可：
 
 ```html
 <link rel="stylesheet" href="tokens/inkline.tokens.css">
@@ -17,155 +20,139 @@
 <script src="js/inkline.js"></script>
 ```
 
+### 基础组件与主导航
+
 ```html
-<!-- 卡片 + 胶囊 -->
 <div class="ink-card">
   <span class="ink-cap"><span class="ink-cap__k">现价</span><span class="ink-cap__v">12.48</span></span>
-  <span class="ink-state" data-state="online"><i></i>在线</span>
+  <button class="ink-btn ink-btn--primary" type="button">浅底主按钮</button>
+  <button class="ink-btn ink-btn--solid" type="button">实色主按钮</button>
 </div>
 
-<!-- 悬浮导航栏（默认） -->
-<nav class="ink-dock" data-sel="0" style="--ink-dock-count:4">
-  <span class="ink-dock-pill"></span>
-  <button class="ink-dock-item" type="button" aria-selected="true" data-key="home" aria-label="首页">
-    <svg><!-- 图标 --></svg>
+<!-- 悬浮导航栏（默认）：常显 label 与项数一致；JS 会自动测量定位 pill -->
+<nav class="ink-dock" role="tablist" aria-label="主导航" data-sel="home">
+  <span class="ink-dock-pill" aria-hidden="true"></span>
+  <button class="ink-dock-item" type="button" role="tab" aria-selected="true" data-key="home">
+    <svg aria-hidden="true"><!-- 图标 --></svg>
     <span class="ink-dock-label">首页</span>
   </button>
-  <!-- 其余 tab… -->
+  <button class="ink-dock-item" type="button" role="tab" aria-selected="false" data-key="mine">
+    <svg aria-hidden="true"><!-- 图标 --></svg>
+    <span class="ink-dock-label">我的</span>
+  </button>
 </nav>
 ```
 
-切换形态与主题：
+### 主题色、收支与缩放
 
 ```js
-inkline.theme.set('dark');     // 'light' | 'dark' | 'system'
-inkline.nav.set('solid');      // 'float' | 'solid'
-inkline.sheet.open('mySheet'); // 打开底部弹层（id 对应 .ink-mask）
+inkline.theme.set('dark');             // 'light' | 'dark' | 'system'
+inkline.nav.set('solid');              // 'float' | 'solid'（Rail 用显式 .ink-dock--rail 类）
+inkline.accent.set('deepBlue');        // 预设 key、0..27 序号或 '#RRGGBB'
+inkline.accent.set('#1565C0');         // 任意合法 HEX，返回规范化 '#1565C0'；非法返回 null
+inkline.income.set({ palette: 'soft', incomeIsRed: false }); // 红支绿收
+inkline.income.setPalette('vivid');
+inkline.income.setRedIncome(true);
+inkline.scale.setLevel(-3);            // 极小 0.80，自动 custom=1
+inkline.scale.setCustom(1.37);         // 自定义，自动 level=0
+inkline.scale.reset();                 // 100%（level=0, custom=1）
+inkline.sheet.open('mySheet');
 inkline.toast('已保存');
 ```
 
-或使用声明式属性：`data-theme-toggle`、`data-nav-set="float|solid"`、`data-sheet-open="id"`、`data-sheet-close`。
+声明式点击属性同样开箱即用：
 
-直接打开 `index.html` 可查看完整交互演示（概览 / 字阶 / 组件 / 导航）。
+- 主题 / 导航：`data-theme-toggle`、`data-nav-set="float|solid"`
+- 色卡：`data-accent-set="honey|deepBlue|#1565C0"`
+- 收支：`data-income-palette-set="soft|vivid|report|ink"`（或 `button[data-income-palette]`）、`data-income-scheme-set="income-red|expense-red"`、`data-income-scheme-toggle`、`data-income-red="true|false"`
+- 缩放：`data-font-level-set="-3..4"`（兼容 `data-scale-level`）、`data-font-level-step`、`data-scale-reset`；range 加 `.ink-range[data-scale-range]`
+
+直接打开 `index.html` 可查看交互演示：顶部二级入口直达 **主题色卡 / 收支与材质 / 缩放无障碍 / 纸张小票 / 三种滑块**；主导航第 3 槽默认演示中心「记一笔」快捷动作（去掉 `data-dock-action="center"` 即恢复普通 tab），导航页可一键强制主 Dock 进入 Rail 预览。
+
+## JS API 一览
+
+| 命名空间 / 方法 | 说明与返回值 |
+| --- | --- |
+| `inkline.init()` | 初始化运行时（幂等；脚本在底部自动初始化） |
+| `inkline.theme.get/set/apply/toggle` | 日间 / 夜间 / system 主题；`apply(mode, silent)` 可静默 |
+| `inkline.nav.get/set/apply` | `float` / `solid`；记忆键 `inkline_nav_v1`；`float` 移除 `body[data-nav]` |
+| `inkline.accent.list()` / `.presets` | 返回 28 项预设数组 `{ key, label, hex }`（`list()` 返回副本） |
+| `inkline.accent.get()` / `getKey()` | 当前大写 `#RRGGBB`；预设 key（自定义色时 `null`） |
+| `inkline.accent.set(value)` | 支持预设 key、0–27 序号、3/6 位 HEX；成功写 7 个内联派生变量、LS 键 `inkline_accent_v1` 与 `data-accent` 并返回 hex，派发 `inkline:accent`；非法返回 `null` 不改色 |
+| `inkline.accent.reset()` / `compute(hex)` | 恢复蜜金 / 纯函数预计算派生令牌（不写入页面） |
+| `inkline.income.get()` | `{ palette, incomeIsRed, scheme }` |
+| `inkline.income.set(opts)` | `{ palette, incomeIsRed }` 或 `{ scheme: 'income-red' \| 'expense-red' }` 部分更新；写两个 `data-income-*` 属性与 LS，派发 `inkline:income` |
+| `inkline.income.setPalette` / `setRedIncome` / `setScheme` | 便捷方法（分别切色板、布尔红收、scheme 字符串） |
+| `inkline.scale.get()` | `{ level, custom, userScale, fontScale, uiComp, uiScale }` |
+| `inkline.scale.setLevel(n)` | level clamp `-3..4`，custom 归 1，持久化并派发 `inkline:scale` |
+| `inkline.scale.setCustom(v)` | clamp `0.7..1.5`；`|v−1|>0.01` 时 level 归 0；`1` 或 `null` 回当前档位 |
+| `inkline.scale.reset()` / `refresh()` | 重置为 100% / resize 后重算设备补偿 |
+| `inkline.selectDock(dock, item)` | 选中普通 tab，更新 aria/roving tabindex/`--dock-idx`/`data-sel` 并重测 pill，派发 `inkline:select` |
+| `inkline.initDocks(scope)` | 初始化或补扫新增的 `.ink-dock`（已绑定自动跳过） |
+| `inkline.dock.refresh(dock?)` | 手动重测指定或全部可见 Dock 滑块（切换 Rail/solid 类后调用） |
+| `inkline.sheet.open(idOrEl)` / `close(idOrEl?)` | 打开/关闭无障碍弹层（`close()` 不传参时关最上层） |
+| `inkline.toast(message, ms?)` | 复用或创建 `#inkToast` 轻提示 |
+| `inkline.paper.refresh()` | 立即重算所有 `.ink-paper--tear` 撕边 |
+
+### 事件
+
+| 事件名（均派发在 `document`） | `detail` |
+| --- | --- |
+| `inkline:theme` | `{ mode, effective }` |
+| `inkline:navmode` | `{ mode }` |
+| `inkline:accent` | `{ hex, key }` |
+| `inkline:income` | `{ palette, incomeIsRed, scheme }` |
+| `inkline:scale` | `{ level, custom, userScale, fontScale, uiComp, uiScale }` |
+| `inkline:select` | `{ key, index, item }` |
+| `inkline:dock-action` | `{ action, key, item }`（中心动作项触发，不移动选中） |
+
+所有 localStorage 读写都包在 `try/catch` 中；存储不可用时组件照常当次运行。
 
 ## 仓库结构
 
 ```
 inkline/
-├── index.html                 交互式演示与规范页（自包含单文件：内联令牌 / 组件 / 运行时，可直接打开）
+├── index.html                 自包含交互演示页（内联令牌 / 组件 CSS / 运行时 + demo 样式与脚本）
 ├── tokens/
-│   └── inkline.tokens.css     设计令牌：字体 / 字阶 / 间距 / 圆角 / 色彩 / 阴影 / 动效
+│   └── inkline.tokens.css     设计令牌：灰底白卡、字体/缩放、圆角、accent、收支、玻璃、纸张、阴影
 ├── css/
-│   └── inkline.css            组件样式：排版 / 卡片 / 胶囊 / 按钮 / 弹层 / 三种导航
+│   └── inkline.css            组件样式：字阶、卡片、按钮、胶囊、输入、分段、弹层、Toast、三形态导航、新控件与材质
 ├── js/
-│   └── inkline.js             运行时：主题、导航模式、Dock 选中、弹层、Toast
+│   └── inkline.js             运行时：主题、27+1 accent、收支翻转、缩放、单滑块 Dock、无障碍弹层、Toast、撕边
+├── scripts/
+│   └── sync_index.py          标准库幂等同步脚本：把三份外部文件写入 index.html 的内联标记段（--check 只校验）
 ├── docs/
-│   ├── typography.md          字体、字号、行高、字重
-│   ├── theme.md               日间 / 夜间色彩与阴影
-│   ├── components.md          卡片、胶囊、按钮、弹层等组件规格
-│   └── navigation.md          悬浮 / 实体 / 侧边导航规格
+│   ├── typography.md          字体栈、融合字阶、8 档/自定义缩放与 ui-scale
+│   ├── theme.md               灰底白卡、27+1 主题色、收支色板、阴影/玻璃/纸张
+│   ├── components.md          组件尺寸、色卡、缩放、开关、弹层无障碍与材质规格
+│   └── navigation.md          悬浮 / 实体 / Rail 单滑块规格、几何公式、中心动作与键盘
 ├── CHANGELOG.md
 └── LICENSE
 ```
 
-## 设计令牌一览
+### 修改内联三件套后务必同步
 
-### 字体
+`index.html` 的第一个 `<style>` 用标记 `/* ===== tokens/inkline.tokens.css（内联，确保单文件离线/静态托管可直接打开） ===== */` 与 `/* ===== css/inkline.css ===== */` 分段，内联 `<script>` 用 `/* ===== js/inkline.js（内联） ===== */` 标记。修改 `tokens/`、`css/`、`js/` 后运行：
 
-| 令牌 | 用途 | 字体栈 |
-| --- | --- | --- |
-| `--ink-font-interface` | 界面文字、标题、控件 | `Nunito → Noto Sans CJK SC → Source Han Sans SC → PingFang SC → Microsoft YaHei → Roboto → system-ui` |
-| `--ink-font-metric` | 数字、金额、指标 | `Outfit → Nunito → Noto Sans CJK SC → system-ui`，配合 `tabular-nums` |
+```bash
+python3 scripts/sync_index.py          # 幂等写回 index.html
+python3 scripts/sync_index.py --check  # CI/提交前校验内联与外部一致
+```
 
-### 字阶
+脚本只用 Python 标准库，重复运行 `git diff` 完全稳定；比较时统一 `.strip()` 忽略首尾空白，写入的正文与外部文件一致。页面其余 demo `<style>` 与第二个 `<script>` 不受脚本触碰。
 
-| 角色 | 字号 / 行高（移动） | 字重 | 字距 | 宽屏 ≥840px |
-| --- | --- | --- | --- | --- |
-| `display-xl` | 32 / 38 | 700 | -0.01em | 34 / 40 |
-| `display-l` | 20 / 26 | 700 | -0.01em | 22 / 28 |
-| `title-page` | 20 / 26 | 700 | 0 | 22 / 28 |
-| `title-section` | 15 / 20 | 700 | 0 | 17 / 22 |
-| `metric` | 20 / 26 | 700 | -0.01em | 22 / 28 |
-| `metric-lg` | 20 / 26 | 700 | -0.01em | 22 / 28 |
-| `num` | 15 / 20 | 700 | -0.01em | 15 / 20 |
-| `body` | 13 / 18 | 400 | 0 | 14 / 19 |
-| `control` | 13 / 18 | 700 | 0.01em | 13.5 / 18 |
-| `caption` | 11 / 15 | 400 | 0.01em | 12 / 16 |
-| `micro` | 11 / 15 | 700 | 0.02em | 11.5 / 15 |
+## 令牌速查
 
-字重只有 4 档：`400 / 500 / 600 / 700`。根字号固定 `13px`（`html { font-size: var(--ink-fs-body) }`）。
+- 圆角：`xs 6 / sm 10 / md 14 / lg 20 / xl 24 / 2xl 28 / full 999`
+- 间距：`4 / 6 / 8 / 12 / 16 / 20 / 24 / 32`；语义 gutter `--ink-page-gutter: 16px`、`--ink-card-gap: 12px`、`--ink-card-pad: 16px`
+- 字阶（scale=1）：`display-xl 32/40`、`metric-lg 24/32`、`metric 20/26`、`display-l 18/24`、`title-page 20/26`、`title-section 16/22`、`num 16/20`、`body-lg 15/19`、`body 14/20`、`control 13/18`、`caption 12/16`、`micro 11/14`；根字号 `14px × font-scale`
+- 热区：`--ink-hit: 44px`（固定下限，不乘 ui-scale 缩小）
+- 层级：`--ink-z-sticky 20` · `--ink-z-fab 40` · `--ink-z-dock 45` · `--ink-z-overlay 70` · `--ink-z-toast 90`
+- 动效：`--ink-mo-press 120ms` · `color 180ms` · `icon 200ms` · `tab 220ms` · `sheet 240ms` · `reveal 220ms` · `shimmer 700ms`
 
-### 圆角
+## 设计文档与许可
 
-| 令牌 | 值 | 用途 |
-| --- | --- | --- |
-| `--ink-r-xs` | 6px | 小图标底、行内小块 |
-| `--ink-r-sm` | 10px | 输入框、次按钮、内嵌磁贴 |
-| `--ink-r-md` | 12px | 主按钮、方形按压热区 |
-| `--ink-r-lg` | 14px | 卡片 |
-| `--ink-r-xl` | 18px | 弹层 / 桌面面板 |
-| `--ink-r-2xl` | 24px | 大容器 |
-| `--ink-r-full` | 999px | 胶囊、开关、悬浮导航 |
-
-### 间距与高度
-
-- 间距：`4 / 6 / 8 / 12 / 16 / 20 / 24 / 32`（`--ink-s-1` … `--ink-s-8`）
-- 控件高度：`--ink-h-sm 36`、`--ink-h-md 40`、`--ink-h-lg 44`、`--ink-h-lg-dense 38`、`--ink-h-xl 48`、`--ink-h-xxl 64`
-- 最小可点热区：`--ink-hit 44px`
-
-### 动效
-
-| 令牌 | 值 | 场景 |
-| --- | --- | --- |
-| `--ink-mo-press` | 120ms | 按压反馈 |
-| `--ink-mo-color` | 180ms | 颜色 / 描边过渡 |
-| `--ink-mo-icon` | 200ms | 图标变换 |
-| `--ink-mo-tab` | 220ms | 导航滑块 / 遮罩 |
-| `--ink-mo-sheet` | 240ms | 抽屉入场 |
-| `--ink-mo-reveal` | 220ms | 渐显 |
-| `--ink-mo-shimmer` | 700ms | 骨架呼吸 |
-
-缓动曲线：`--ink-ease`（标准）、`--ink-ease-out`（入场）、`--ink-ease-in`（退场）、`--ink-ease-spring`（按压回弹）。`prefers-reduced-motion` 下全部归零。
-
-### 阴影
-
-三级阴影共用 `--ink-shadow-color` 与 `--ink-shadow-strength`，只改这两个值即可整体调节：
-
-- `--ink-shadow-key`：卡片接触影（夜间卡片默认）
-- `--ink-shadow-card`：悬浮导航外壳
-- `--ink-shadow-float`：弹层 / 抽屉
-
-日间 `23,28,40 / 1`；夜间 `0,0,0 / 1.6`。
-
-### 层级
-
-`--ink-z-sticky 20` · `--ink-z-fab 40` · `--ink-z-dock 45` · `--ink-z-overlay 70` · `--ink-z-toast 90`
-
-## 主题
-
-- 日间：白底卡片 `#EEF0F4`，发丝线 `rgba(26,34,49,.07)`，主色 `#3F49AD`
-- 夜间：`#000` 底、`#242424` 卡片面，主色 `#8C96F2`，语义色提高亮度，暗底阴影 1.6×
-
-切换方式：`document.documentElement.setAttribute('data-theme', 'dark')`，或点击带 `data-theme-toggle` 的按钮。完整对照见 [docs/theme.md](docs/theme.md)。
-
-## 导航形态
-
-| 形态 | 结构 | 选中表达 | 适用 |
-| --- | --- | --- | --- |
-| 悬浮导航栏 | `.ink-dock`（默认） | 滑块胶囊位移，图标永不变色 | 移动端竖屏 |
-| 实体导航栏 | `body[data-nav="solid"]` | 主色图标 + 文字 + 18×3px 短下划线 | 移动端竖屏（可选） |
-| 侧边导航栏 | `.ink-dock--rail` | 主色 11–12% 淡底块 + 主色文字 | 横屏 ≥720px / 平板 / 桌面 |
-
-悬浮形态通过 `--ink-dock-count`（格数）与 `--ink-dock-cell-w`（格宽）自适应，默认上限 72px、`(100vw − 24px) / 格数`。完整规格见 [docs/navigation.md](docs/navigation.md)。
-
-## 无障碍与交互约定
-
-- 状态胶囊**必须同时有颜色与文字**，颜色不单独承载语义
-- 控件最小热区 44px；焦点环 2px 实线 + 2px 外留白（`--ink-focus` / `--ink-focus-halo`）
-- 弹层：焦点进入弹层，Esc / 点遮罩 / 关闭按钮均可关闭，关闭后焦点回到触发器
-- Dock 支持 `role="tablist"` 语义与方向键切换
-- 图标按钮必须带 `aria-label`
-
-## 许可
+- [docs/theme.md](docs/theme.md) · [docs/typography.md](docs/typography.md) · [docs/components.md](docs/components.md) · [docs/navigation.md](docs/navigation.md)
+- 完整变更与 Breaking 迁移说明见 [CHANGELOG.md](CHANGELOG.md)。
 
 MIT © 2026 inkline contributors

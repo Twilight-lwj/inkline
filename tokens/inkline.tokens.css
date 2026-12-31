@@ -1,19 +1,23 @@
 /* ==========================================================================
-   inkline · Design Tokens
+   inkline · Design Tokens（2.0.0 融合版）
    --------------------------------------------------------------------------
-   全部令牌以 --ink- 前缀命名，独立可复用，不依赖任何框架或构建工具。
-   · 日间：:root
-   · 夜间：:root[data-theme="dark"]
-   · 宽屏（≥840px）：字阶自动上浮一档
+   全部令牌以 --ink- 前缀命名，零依赖、独立可复用。
+   · 日间：:root · 夜间：:root[data-theme="dark"]
+   · 字阶统一乘 --ink-font-scale；删除 ≥840px 自动上浮
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* ---------------- 字体族 ---------------- */
-  --ink-font-interface: "Nunito", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", Roboto, system-ui, sans-serif;
-  --ink-font-metric: "Outfit", "Nunito", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", system-ui, sans-serif;
+  /* ---------------- 字体族（记账 BeeTypography 系统字族） ---------------- */
+  --ink-font-interface: "Helvetica Neue", Roboto, "PingFang SC", "Noto Sans CJK SC", "NotoSans", Arial, system-ui, sans-serif;
+  --ink-font-metric: var(--ink-font-interface);
   --ink-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* ---------------- 缩放（由 inkline.scale 写入） ---------------- */
+  --ink-font-scale: 1;
+  --ink-ui-comp: 1;
+  --ink-ui-scale: calc(var(--ink-font-scale) * var(--ink-ui-comp));
 
   /* ---------------- 字重 ---------------- */
   --ink-fw-regular: 400;
@@ -21,20 +25,22 @@
   --ink-fw-semibold: 600;
   --ink-fw-bold: 700;
 
-  /* ---------------- 字阶（字号 / 行高） ---------------- */
-  --ink-fs-display-xl: 32px;  --ink-lh-display-xl: 38px;   /* 首屏大数 / 弹窗主角数字 */
-  --ink-fs-display-l: 20px;   --ink-lh-display-l: 26px;    /* 次级大数 / 磁贴数值 */
-  --ink-fs-title-page: 20px;  --ink-lh-title-page: 26px;   /* 页面标题 / 品牌名 */
-  --ink-fs-title-section: 15px; --ink-lh-title-section: 20px; /* 卡片标题 */
-  --ink-fs-metric: 20px;      --ink-lh-metric: 26px;       /* KPI 主数值 */
-  --ink-fs-metric-lg: 20px;   --ink-lh-metric-lg: 26px;    /* 顶栏 KPI 主数值 */
-  --ink-fs-num: 15px;         --ink-lh-num: 20px;          /* 列表数值 / 行内数字 */
-  --ink-fs-body: 13px;        --ink-lh-body: 18px;         /* 正文 / 输入 */
-  --ink-fs-control: 13px;     --ink-lh-control: 18px;      /* 按钮 / 分段 / 选项 */
-  --ink-fs-caption: 11px;     --ink-lh-caption: 15px;      /* 辅助说明 / 标签 */
-  --ink-fs-micro: 11px;       --ink-lh-micro: 15px;        /* 徽标 / 状态 / 胶囊内小字 */
+  /* ---------------- 融合字阶（字号 / 行高，全部随 font-scale） ---------------- */
+  --ink-fs-display-xl: calc(32px * var(--ink-font-scale));   --ink-lh-display-xl: calc(40px * var(--ink-font-scale));
+  --ink-fs-metric-lg: calc(24px * var(--ink-font-scale));     --ink-lh-metric-lg: calc(32px * var(--ink-font-scale));
+  --ink-fs-metric: calc(20px * var(--ink-font-scale));        --ink-lh-metric: calc(26px * var(--ink-font-scale));
+  --ink-fs-display-l: calc(18px * var(--ink-font-scale));     --ink-lh-display-l: calc(24px * var(--ink-font-scale));
+  --ink-fs-title-page: calc(20px * var(--ink-font-scale));    --ink-lh-title-page: calc(26px * var(--ink-font-scale));
+  --ink-fs-title-section: calc(16px * var(--ink-font-scale)); --ink-lh-title-section: calc(22px * var(--ink-font-scale));
+  --ink-fs-num: calc(16px * var(--ink-font-scale));           --ink-lh-num: calc(20px * var(--ink-font-scale));
+  --ink-fs-body: calc(14px * var(--ink-font-scale));          --ink-lh-body: calc(20px * var(--ink-font-scale));
+  --ink-fs-body-lg: calc(15px * var(--ink-font-scale));       --ink-lh-body-lg: calc(19px * var(--ink-font-scale));
+  --ink-fs-control: calc(13px * var(--ink-font-scale));       --ink-lh-control: calc(18px * var(--ink-font-scale));
+  --ink-fs-caption: calc(12px * var(--ink-font-scale));       --ink-lh-caption: calc(16px * var(--ink-font-scale));
+  --ink-fs-micro: calc(11px * var(--ink-font-scale));         --ink-lh-micro: calc(14px * var(--ink-font-scale));
+  --ink-fs-nav-label: calc(11px * clamp(1, var(--ink-font-scale), 1.2));
 
-  /* ---------------- 间距（4 的倍数节奏） ---------------- */
+  /* ---------------- 间距与语义 gutter ---------------- */
   --ink-s-1: 4px;
   --ink-s-1-5: 6px;
   --ink-s-2: 8px;
@@ -43,82 +49,78 @@
   --ink-s-5: 20px;
   --ink-s-6: 24px;
   --ink-s-8: 32px;
+  --ink-page-gutter: var(--ink-s-4);
+  --ink-card-gap: var(--ink-s-3);
+  --ink-card-pad: var(--ink-s-4);
 
-  /* ---------------- 圆角 ---------------- */
-  --ink-r-xs: 6px;     /* 极小图标底 / 行内小块 */
-  --ink-r-sm: 10px;    /* 输入框 / 次按钮 / 内嵌磁贴 */
-  --ink-r-md: 12px;    /* 主按钮 / 按压态方形热区 */
-  --ink-r-lg: 14px;    /* 卡片 */
-  --ink-r-xl: 18px;    /* 弹层 / 桌面面板 */
-  --ink-r-2xl: 24px;   /* 大容器 */
-  --ink-r-full: 999px; /* 胶囊 / 开关 / 悬浮导航 */
+  /* ---------------- 收敛圆角阶梯 ---------------- */
+  --ink-r-xs: 6px;
+  --ink-r-sm: 10px;
+  --ink-r-md: 14px;
+  --ink-r-lg: 20px;
+  --ink-r-xl: 24px;
+  --ink-r-2xl: 28px;
+  --ink-r-full: 999px;
 
-  /* ---------------- 控件高度 ---------------- */
-  --ink-h-sm: 36px;
-  --ink-h-md: 40px;          /* 输入框 */
-  --ink-h-lg: 44px;          /* 主按钮（触屏） */
-  --ink-h-lg-dense: 38px;    /* 主按钮（桌面） */
-  --ink-h-xl: 48px;          /* 列表行 */
+  /* ---------------- 控件高度（乘 ui-scale）与固定热区 ---------------- */
+  --ink-h-sm: calc(36px * var(--ink-ui-scale));
+  --ink-h-md: calc(40px * var(--ink-ui-scale));
+  --ink-h-lg: calc(44px * var(--ink-ui-scale));
+  --ink-h-lg-dense: 38px;          /* 兼容保留，组件默认不再使用固定 38px */
+  --ink-h-xl: calc(48px * var(--ink-ui-scale));
   --ink-h-xxl: 64px;
-  --ink-hit: 44px;           /* 最小可点热区 */
+  --ink-hit: 44px;                 /* 最小无障碍热区，永不缩小 */
 
-  /* ---------------- 动效 ---------------- */
-  --ink-mo-press: 120ms;     /* 按压反馈 */
-  --ink-mo-color: 180ms;     /* 颜色 / 描边过渡 */
-  --ink-mo-icon: 200ms;      /* 图标变换 */
-  --ink-mo-tab: 220ms;       /* 导航滑块 / 分页 */
-  --ink-mo-sheet: 240ms;     /* 抽屉入场 */
-  --ink-mo-reveal: 220ms;    /* 渐显 */
-  --ink-mo-shimmer: 700ms;   /* 骨架呼吸 */
+  /* ---------------- 动效与按压缩放 ---------------- */
+  --ink-mo-press: 120ms;
+  --ink-mo-color: 180ms;
+  --ink-mo-icon: 200ms;
+  --ink-mo-tab: 220ms;
+  --ink-mo-sheet: 240ms;
+  --ink-mo-reveal: 220ms;
+  --ink-mo-shimmer: 700ms;
   --ink-ease: cubic-bezier(.4, 0, .2, 1);
   --ink-ease-in: cubic-bezier(.4, 0, 1, 1);
   --ink-ease-out: cubic-bezier(0, 0, .2, 1);
   --ink-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ink-press-scale: .985;
+  --ink-icon-press-scale: .94;
 
-  /* ---------------- 焦点环 ---------------- */
-  --ink-focus: #2F3AB8;
+  /* ---------------- 焦点环与层级 ---------------- */
+  --ink-focus: var(--ink-accent-text);
   --ink-focus-halo: #FFFFFF;
   --ink-focus-w: 2px;
   --ink-focus-off: 2px;
-
-  /* ---------------- 层级（全局只此 5 档） ---------------- */
+  --ink-focus-ring: 0 0 0 2px var(--ink-focus-halo), 0 0 0 4px var(--ink-focus);
   --ink-z-sticky: 20;
   --ink-z-fab: 40;
   --ink-z-dock: 45;
   --ink-z-overlay: 70;
   --ink-z-toast: 90;
 
-  /* ---------------- 链接四态 ---------------- */
-  --ink-link: #3F49AD;
-  --ink-link-hover: #2C3591;
-  --ink-link-visited: #6B4FA8;
-  --ink-link-active: #232B7A;
+  /* ---------------- 灰底白卡表面体系 ---------------- */
+  --ink-canvas: #F5F6F7;
+  --ink-surface: #FFFFFF;
+  --ink-surface-alt: #F3F4F5;
+  --ink-fill: #F3F4F5;
+  --ink-pressed: #E8EAED;
+  --ink-border: #E4E6E8;
+  --ink-border-control: #7C889C;
+  --ink-hairline: #ECEEEF;
+  --ink-scrim: rgba(16, 22, 32, .44);
+  --ink-seg-thumb: #FFFFFF;
+  --ink-skeleton: #ECEEEF;
 
-  /* ---------------- 表面与描边 ---------------- */
-  --ink-canvas: #FFFFFF;        /* 页面底色 / 弹层底色 */
-  --ink-surface: #EEF0F4;       /* 卡片面 */
-  --ink-surface-alt: #E9EBF2;   /* 卡片内嵌磁贴 / 输入底 */
-  --ink-fill: #DFE3EB;          /* 按压 / 悬停填充 */
-  --ink-border: #DFE3EB;        /* 容器描边 */
-  --ink-border-control: #7C889C;/* 控件描边（输入 / 虚线提示） */
-  --ink-hairline: rgba(26, 34, 49, .07); /* 行间发丝线 */
-  --ink-scrim: rgba(16, 22, 32, .44);    /* 遮罩 */
-
-  /* ---------------- 文字与图标 ---------------- */
+  /* ---------------- 文字与图标（弱字对比 ≥4.5） ---------------- */
   --ink-text-primary: #1A2231;
   --ink-text-secondary: #404C60;
   --ink-text-tertiary: #5A677C;
+  --ink-text-3: var(--ink-text-tertiary);
   --ink-text-disabled: #8B96A8;
-  --ink-icon-primary: #000000;
+  --ink-icon-primary: #1A2231;
   --ink-icon-secondary: #7C889C;
 
-  /* ---------------- 语义色 ---------------- */
-  --ink-primary: #3F49AD;
-  --ink-primary-ink: #3F49AD;
-  --ink-primary-soft: #E9EBFA;
-  --ink-primary-soft-line: rgba(63, 73, 173, .26);
-  --ink-primary-soft-ink: #3F49AD;
-  --ink-on-primary: #FFFFFF;
+  /* ---------------- 通用功能语义色（与收支、涨跌解耦） ---------------- */
   --ink-success: #0F8A5F;
   --ink-success-ink: #0A7350;
   --ink-success-soft: #E3F2EC;
@@ -129,87 +131,161 @@
   --ink-danger-ink: #C62828;
   --ink-danger-soft: #FBEAEA;
 
-  /* ---------------- 胶囊 / 数值胶囊 ---------------- */
-  --ink-cap-bg: var(--ink-canvas);
+  /* ---------------- 胶囊 / 涨跌 ---------------- */
+  --ink-cap-bg: var(--ink-fill);
   --ink-cap-ink: #3E4F6E;
   --ink-cap-val: #101A2E;
   --ink-cap-pos-ink: #A31B1B;
   --ink-cap-neg-ink: #056044;
-  --ink-cap-pri-ink: #16247A;
-
-  /* ---------------- 涨跌行浅底（红涨绿跌，可替换语义） ---------------- */
+  --ink-cap-pri-ink: var(--ink-accent-text);
   --ink-row-pos-bg: rgba(198, 40, 40, .08);
   --ink-row-neg-bg: rgba(15, 138, 95, .08);
 
-  /* ---------------- 按钮 ---------------- */
-  --ink-btn-bg: #FFFFFF;
+  /* ---------------- 按钮 / 输入 / 反色 ---------------- */
+  --ink-btn-bg: var(--ink-surface);
   --ink-btn-line: rgba(26, 34, 49, .14);
   --ink-btn-off-bg: rgba(26, 34, 49, .06);
   --ink-btn-off-ink: #8B96A8;
-
-  /* ---------------- 输入 ---------------- */
-  --ink-input-bg: #E9EBF2;
-
-  /* ---------------- 反色表面 ---------------- */
+  --ink-input-bg: #F3F4F5;
   --ink-inverse-surface: #1A2231;
   --ink-inverse-ink: #FFFFFF;
 
-  /* ---------------- 导航 · 悬浮 Dock ---------------- */
-  --ink-dock-count: 5;                        /* 格数（按实际项数覆盖） */
-  --ink-dock-h: 48px;
-  --ink-dock-inset: 3px;
-  --ink-dock-pill-h: 34px;
-  --ink-dock-cell-max: 72px;
-  --ink-dock-cell-w: min(var(--ink-dock-cell-max), calc((100vw - 24px) / var(--ink-dock-count)));
-  --ink-dock-icon: 22px;
-  --ink-dock-reserved: 56px;                  /* 页面底部为 Dock 让位的高度 */
-  --ink-dock-solid-bg: #DFE3EB;               /* 悬浮 Dock 外壳 */
-  --ink-dock-solid-pill: #FFFFFF;             /* 悬浮 Dock 选中滑块 */
-  --ink-dock-solid-icon: #000000;
-  --ink-dock-icon-off: #000000;
-  --ink-dock-icon-on: #000000;
+  /* ---------------- 链接 ---------------- */
+  --ink-link: var(--ink-accent-text);
+  --ink-link-hover: var(--ink-accent-text);
+  --ink-link-visited: var(--ink-accent-text);
+  --ink-link-active: var(--ink-accent-text);
 
-  /* ---------------- 导航 · 实体导航栏 ---------------- */
+  /* ---------------- 导航：Phase 2 精确令牌 ---------------- */
+  --ink-dock-count: 5;
+  --ink-dock-h: 56px;
+  --ink-dock-max-w: 480px;
+  --ink-dock-inset: 4px;
+  --ink-dock-pill-h: 44px;
+  --ink-dock-pill-r: 22px;
+  --ink-dock-bottom: 12px;
+  --ink-dock-icon: 22px;
+  --ink-dock-cell-max: 72px;
+  --ink-dock-cell-w: min(var(--ink-dock-cell-max), calc((100vw - 32px) / var(--ink-dock-count)));
+  --ink-dock-reserved: 80px;
+  --ink-dock-solid-bg: var(--ink-surface);
+  --ink-dock-solid-pill: var(--ink-accent-soft);
+  --ink-dock-solid-icon: var(--ink-nav-off);
+  --ink-dock-icon-off: var(--ink-nav-off);
+  --ink-dock-label-off: var(--ink-nav-off);
+  --ink-dock-icon-on: var(--ink-accent-text);
+  --ink-dock-label-on: var(--ink-accent-text);
   --ink-nav-bg: #FFFFFF;
   --ink-nav-line: rgba(26, 34, 49, .10);
-  --ink-nav-off: #7C889C;
-  --ink-nav-on: #3F49AD;
-
-  /* ---------------- 导航 · 侧边 Rail ---------------- */
+  --ink-nav-off: #5A677C;
+  --ink-nav-on: var(--ink-accent-text);
   --ink-rail-w: 84px;
   --ink-rail-item-w: 68px;
   --ink-rail-item-h: 64px;
+  --ink-rail-gap: 8px;
   --ink-rail-icon: 24px;
   --ink-rail-icon-gap: 4px;
-  --ink-rail-selected-bg: rgba(63, 73, 173, .11);
-  --ink-rail-selected-ink: #3F49AD;
+  --ink-rail-selected-bg: var(--ink-accent-soft);
+  --ink-rail-selected-ink: var(--ink-accent-text);
+  --ink-dock-h-actual: 56px;
 
-  /* ---------------- 阴影（只改 color + strength 即可整体调节） ---------------- */
+  /* ---------------- 阴影（日） ---------------- */
   --ink-shadow-color: 23, 28, 40;
   --ink-shadow-strength: 1;
   --ink-shadow-none: none;
-  --ink-shadow-key: 0 2px 3px -1px rgba(var(--ink-shadow-color), calc(.10 * var(--ink-shadow-strength))),
-                    0 5px 10px -2px rgba(var(--ink-shadow-color), calc(.05 * var(--ink-shadow-strength)));
-  --ink-shadow-card: 0 4px 6px -1px rgba(var(--ink-shadow-color), calc(.12 * var(--ink-shadow-strength))),
-                     0 10px 20px -2px rgba(var(--ink-shadow-color), calc(.07 * var(--ink-shadow-strength)));
-  --ink-shadow-float: 0 6px 10px -1px rgba(var(--ink-shadow-color), calc(.14 * var(--ink-shadow-strength))),
-                      0 16px 32px -3px rgba(var(--ink-shadow-color), calc(.08 * var(--ink-shadow-strength)));
+  --ink-shadow-card: 0 2px 8px rgba(0, 0, 0, .04);
+  --ink-shadow-dock: 0 4px 20px rgba(0, 0, 0, .08);
+  --ink-shadow-sheet: 0 8px 28px rgba(0, 0, 0, .10), 0 2px 6px rgba(0, 0, 0, .05);
+  --ink-shadow-thumb: 0 1px 4px rgba(32, 42, 54, .10), 0 0 0 1px rgba(26, 34, 49, .04);
+  --ink-shadow-key: var(--ink-shadow-thumb);
+  --ink-shadow-float: var(--ink-shadow-sheet);
+  --ink-shadow-focus: 0 0 0 3px rgba(var(--ink-accent-rgb), .24);
+
+  /* ---------------- 毛玻璃令牌（含实色回退基色） ---------------- */
+  --ink-glass-alpha: .82;
+  --ink-glass-bg: rgba(255, 255, 255, .82);
+  --ink-glass-bg-strong: rgba(255, 255, 255, .94);
+  --ink-glass-soft: rgba(255, 255, 255, .45);
+  --ink-glass-divider: rgba(122, 103, 61, .13);
+  --ink-glass-border: rgba(255, 255, 255, .65);
+  --ink-blur-sm: 3px;
+  --ink-blur-md: 8px;
+  --ink-blur-lg: 16px;
+  --ink-blur-xl: 30px;
+  --ink-glass-blur: var(--ink-blur-lg);
+  --ink-glass-fallback-bg: #FFFFFF;
+
+  /* ---------------- 纸张令牌（刻意锁定亮色） ---------------- */
+  --ink-paper-bg: #FFFEFA;
+  --ink-paper-border: #E8E7DD;
+  --ink-paper-rule: #E8E7DD;
+  --ink-paper-ink: #292D31;
+  --ink-paper-muted: #8C8D88;
+  --ink-paper-soft: #F7F7F2;
+  --ink-paper-font-size: 24px;
+  --ink-paper-lh: 1.45;
 }
 
-/* ---------------- 宽屏字阶上浮（≥840px） ---------------- */
-@media (min-width: 840px) {
-  :root {
-    --ink-fs-display-xl: 34px;   --ink-lh-display-xl: 40px;
-    --ink-fs-display-l: 22px;    --ink-lh-display-l: 28px;
-    --ink-fs-title-page: 22px;   --ink-lh-title-page: 28px;
-    --ink-fs-title-section: 17px; --ink-lh-title-section: 22px;
-    --ink-fs-metric: 22px;       --ink-lh-metric: 28px;
-    --ink-fs-metric-lg: 22px;    --ink-lh-metric-lg: 28px;
-    --ink-fs-body: 14px;         --ink-lh-body: 19px;
-    --ink-fs-control: 13.5px;    --ink-lh-control: 18px;
-    --ink-fs-caption: 12px;      --ink-lh-caption: 16px;
-    --ink-fs-micro: 11.5px;      --ink-lh-micro: 15px;
-  }
+/* ---- 品牌与主题色（默认蜜金；JS 写 7 个内联派生变量） ---- */
+:root {
+  --ink-brand: #3F49AD;
+  --ink-accent: #F8C91C;
+  --ink-accent-rgb: 248, 201, 28;
+  --ink-accent-hover: #EEBD07;
+  --ink-accent-pressed: #D5A907;
+  --ink-accent-text-light: #856904;
+  --ink-accent-text-dark: #F8C91C;
+  --ink-accent-soft: rgba(var(--ink-accent-rgb), .12);
+  --ink-accent-softer: rgba(var(--ink-accent-rgb), .06);
+  --ink-accent-soft-line: rgba(var(--ink-accent-rgb), .26);
+  --ink-on-accent: #25282C;
+  --ink-accent-text: var(--ink-accent-text-light);
+
+  /* 旧 primary 别名：primary 本身为实色填充，文字请用 primary-ink / accent-text */
+  --ink-primary: var(--ink-accent);
+  --ink-primary-ink: var(--ink-accent-text);
+  --ink-primary-soft: var(--ink-accent-soft);
+  --ink-primary-soft-line: var(--ink-accent-soft-line);
+  --ink-primary-soft-ink: var(--ink-accent-text);
+  --ink-on-primary: var(--ink-on-accent);
+}
+
+/* ---- 收支 4 套物理色槽 × 方向语义槽（纯 CSS 翻转） ---- */
+:root {
+  --ink-red: #BD5D50; --ink-green: #25856D;
+  --ink-red-soft: rgba(189, 93, 80, .12); --ink-green-soft: rgba(37, 133, 109, .12);
+  --ink-red-text: #A54A3E; --ink-green-text: #20725E;
+}
+:root[data-income-palette="soft"] {
+  --ink-red: #BD5D50; --ink-green: #25856D;
+  --ink-red-soft: rgba(189, 93, 80, .12); --ink-green-soft: rgba(37, 133, 109, .12);
+  --ink-red-text: #A54A3E; --ink-green-text: #20725E;
+}
+:root[data-income-palette="vivid"] {
+  --ink-red: #EF4444; --ink-green: #22C55E;
+  --ink-red-soft: rgba(239, 68, 68, .12); --ink-green-soft: rgba(34, 197, 94, .12);
+  --ink-red-text: #CB1111; --ink-green-text: #15793A;
+}
+:root[data-income-palette="report"] {
+  --ink-red: #D45C5C; --ink-green: #23896D;
+  --ink-red-soft: rgba(212, 92, 92, .12); --ink-green-soft: rgba(35, 137, 109, .12);
+  --ink-red-text: #BD3232; --ink-green-text: #1D735C;
+}
+:root[data-income-palette="ink"] {
+  --ink-red: #A31B1B; --ink-green: #056044;
+  --ink-red-soft: rgba(163, 27, 27, .12); --ink-green-soft: rgba(5, 96, 68, .12);
+  --ink-red-text: #A31B1B; --ink-green-text: #056044;
+}
+
+:root {
+  --ink-income: var(--ink-red);           --ink-expense: var(--ink-green);
+  --ink-income-soft: var(--ink-red-soft); --ink-expense-soft: var(--ink-green-soft);
+  --ink-income-text: var(--ink-red-text); --ink-expense-text: var(--ink-green-text);
+}
+:root[data-income-scheme="expense-red"] {
+  --ink-income: var(--ink-green);          --ink-expense: var(--ink-red);
+  --ink-income-soft: var(--ink-green-soft); --ink-expense-soft: var(--ink-red-soft);
+  --ink-income-text: var(--ink-green-text); --ink-expense-text: var(--ink-red-text);
 }
 
 /* ==========================================================================
@@ -217,15 +293,22 @@
    ========================================================================== */
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --ink-accent-soft: rgba(var(--ink-accent-rgb), .16);
+  --ink-accent-softer: rgba(var(--ink-accent-rgb), .08);
+  --ink-accent-soft-line: rgba(var(--ink-accent-rgb), .32);
+  --ink-accent-text: var(--ink-accent-text-dark);
 
   --ink-canvas: #000000;
   --ink-surface: #242424;
-  --ink-surface-alt: #232326;
+  --ink-surface-alt: #2E2E2E;
   --ink-fill: #2E2E2E;
+  --ink-pressed: #3A3A3C;
   --ink-border: #45454A;
   --ink-border-control: #767E8C;
   --ink-hairline: rgba(237, 237, 237, .09);
   --ink-scrim: rgba(0, 0, 0, .62);
+  --ink-seg-thumb: #3A3A3C;
+  --ink-skeleton: #2E2E2E;
 
   --ink-text-primary: #EDEDED;
   --ink-text-secondary: #B4BCC8;
@@ -234,12 +317,6 @@
   --ink-icon-primary: #FFFFFF;
   --ink-icon-secondary: #8E8E8E;
 
-  --ink-primary: #5B68D6;
-  --ink-primary-ink: #8C96F2;
-  --ink-primary-soft: rgba(140, 150, 242, .12);
-  --ink-primary-soft-line: rgba(140, 150, 242, .32);
-  --ink-primary-soft-ink: #A9B2F8;
-  --ink-on-primary: #FFFFFF;
   --ink-success: #34D399;
   --ink-success-ink: #34D399;
   --ink-success-soft: rgba(52, 211, 153, .12);
@@ -250,13 +327,10 @@
   --ink-danger-ink: #FF6B6B;
   --ink-danger-soft: rgba(255, 107, 107, .12);
 
-  --ink-cap-bg: var(--ink-canvas);
   --ink-cap-ink: #B9C6E0;
   --ink-cap-val: #F2F6FF;
   --ink-cap-pos-ink: #FF6B6B;
   --ink-cap-neg-ink: #3FD6A4;
-  --ink-cap-pri-ink: #CBD5FF;
-
   --ink-row-pos-bg: rgba(255, 107, 107, .12);
   --ink-row-neg-bg: rgba(52, 211, 153, .12);
 
@@ -264,35 +338,65 @@
   --ink-btn-line: rgba(237, 237, 237, .16);
   --ink-btn-off-bg: rgba(237, 237, 237, .06);
   --ink-btn-off-ink: #8A8A8A;
-
-  --ink-input-bg: rgba(255, 255, 255, .05);
+  --ink-input-bg: #2E2E2E;
   --ink-inverse-surface: #EDEDED;
   --ink-inverse-ink: #12161D;
+  --ink-focus-halo: #000000;
 
-  --ink-dock-solid-bg: #32343C;
-  --ink-dock-solid-pill: #454A66;
-  --ink-dock-solid-icon: #B9BECB;
-  --ink-dock-icon-off: #A2A7B4;
-  --ink-dock-icon-on: #D2D7FF;
-
+  --ink-dock-solid-bg: var(--ink-surface);
+  --ink-dock-solid-pill: var(--ink-accent-soft);
   --ink-nav-bg: #1C1D21;
   --ink-nav-line: rgba(237, 237, 237, .08);
-  --ink-nav-off: #8E8E8E;
-  --ink-nav-on: #8C96F2;
+  --ink-nav-off: #A6A6A6;
 
-  --ink-rail-selected-bg: rgba(140, 150, 242, .12);
-  --ink-rail-selected-ink: #8C96F2;
-
-  --ink-focus: #A9B2F8;
-  --ink-focus-halo: #000000;
-  --ink-link: #A9B2F8;
-  --ink-link-hover: #C3CBFF;
-  --ink-link-visited: #C0A6F0;
-  --ink-link-active: #D6DCFF;
-
-  /* 暗底需要更强的接触阴影：1.6× 纵向强度 */
   --ink-shadow-color: 0, 0, 0;
   --ink-shadow-strength: 1.6;
+  --ink-shadow-card: 0 2px 10px rgba(0, 0, 0, .40);
+  --ink-shadow-dock: 0 4px 20px rgba(0, 0, 0, .48);
+  --ink-shadow-sheet: 0 10px 32px rgba(0, 0, 0, .56), 0 2px 8px rgba(0, 0, 0, .32);
+  --ink-shadow-thumb: 0 1px 4px rgba(0, 0, 0, .40);
+  --ink-shadow-focus: 0 0 0 3px rgba(var(--ink-accent-rgb), .32);
+
+  --ink-glass-alpha: .88;
+  --ink-glass-bg: rgba(29, 31, 31, .88);
+  --ink-glass-bg-strong: rgba(29, 31, 31, .95);
+  --ink-glass-soft: rgba(255, 255, 255, .08);
+  --ink-glass-divider: rgba(222, 212, 183, .13);
+  --ink-glass-border: rgba(255, 255, 255, .10);
+  --ink-glass-fallback-bg: #242424;
+}
+
+:root[data-theme="dark"][data-income-palette="soft"] {
+  --ink-red: #E49A8D; --ink-green: #79C8AD;
+  --ink-red-soft: rgba(228, 154, 141, .16); --ink-green-soft: rgba(121, 200, 173, .16);
+  --ink-red-text: #E49A8D; --ink-green-text: #79C8AD;
+}
+:root[data-theme="dark"][data-income-palette="vivid"] {
+  --ink-red: #F87171; --ink-green: #34D399;
+  --ink-red-soft: rgba(248, 113, 113, .16); --ink-green-soft: rgba(52, 211, 153, .16);
+  --ink-red-text: #F87878; --ink-green-text: #34D399;
+}
+:root[data-theme="dark"][data-income-palette="report"] {
+  --ink-red: #D45C5C; --ink-green: #23896D;
+  --ink-red-soft: rgba(212, 92, 92, .16); --ink-green-soft: rgba(35, 137, 109, .16);
+  --ink-red-text: #DE8080; --ink-green-text: #2CAD89;
+}
+:root[data-theme="dark"][data-income-palette="ink"] {
+  --ink-red: #FF6B6B; --ink-green: #3FD6A4;
+  --ink-red-soft: rgba(255, 107, 107, .16); --ink-green-soft: rgba(63, 214, 164, .16);
+  --ink-red-text: #FF7272; --ink-green-text: #3FD6A4;
+}
+
+/* 纸张令牌：暗色模式刻意不反色（明暗值逐字相同） */
+:root, :root[data-theme="dark"] {
+  --ink-paper-bg: #FFFEFA;
+  --ink-paper-border: #E8E7DD;
+  --ink-paper-rule: #E8E7DD;
+  --ink-paper-ink: #292D31;
+  --ink-paper-muted: #8C8D88;
+  --ink-paper-soft: #F7F7F2;
+  --ink-paper-font-size: 24px;
+  --ink-paper-lh: 1.45;
 }
 
 /* ---------------- 减弱动效偏好 ---------------- */
@@ -305,5 +409,7 @@
     --ink-mo-sheet: 0ms;
     --ink-mo-reveal: 0ms;
     --ink-mo-shimmer: 0ms;
+    --ink-press-scale: 1;
+    --ink-icon-press-scale: 1;
   }
 }
