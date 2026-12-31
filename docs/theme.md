@@ -1,6 +1,6 @@
 # 日间 / 夜间主题与材质
 
-令牌定义在 `tokens/inkline.tokens.css`：日间 `:root`，夜间 `:root[data-theme="dark"]`。运行时写入 `<html data-theme="light|dark">`，并同步 `<meta name="theme-color">`（日 `#F5F6F7` / 夜 `#000000`）。`inkline.theme.set` 支持 `'light' | 'dark' | 'system'`，`system` 跟随 `prefers-color-scheme`。
+令牌定义在 `tokens/inkline.tokens.css`：日间 `:root`，夜间 `:root[data-theme="dark"]`。运行时写入 `<html data-theme="light|dark">`，并同步 `<meta name="theme-color">`（日 `#F5F6F7` / 夜 `#000000`）。`inkline.theme.set` 支持 `'light' | 'dark' | 'system'`，`system` 跟随 `prefers-color-scheme`；`system` 模式下系统深浅色实际切换时会非静默派发 `inkline:theme`（`detail: { mode: 'system', effective }`），页面图标等自定义监听可据此刷新。
 
 ## 1. 灰底白卡表面与文字（core02）
 

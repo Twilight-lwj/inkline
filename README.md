@@ -130,6 +130,8 @@ inkline/
 │   └── inkline.js             运行时：主题、27+1 accent、收支翻转、缩放、单滑块 Dock、无障碍弹层、Toast、撕边
 ├── scripts/
 │   └── sync_index.py          标准库幂等同步脚本：把三份外部文件写入 index.html 的内联标记段（--check 只校验）
+├── tests/
+│   └── test_runtime.py        Python Playwright 运行时回归测试（令牌/弹层栈/Dock/主题/缩放/纸张/单文件一致性）
 ├── docs/
 │   ├── typography.md          字体栈、记账字阶（标题/正文/列表/金额速查）、字重分工、8 档/自定义缩放与 ui-scale
 │   ├── theme.md               灰底白卡、27+1 主题色、收支色板、阴影/玻璃/纸张
@@ -149,6 +151,12 @@ python3 scripts/sync_index.py --check  # CI/提交前校验内联与外部一致
 ```
 
 脚本只用 Python 标准库，重复运行 `git diff` 完全稳定；比较时统一 `.strip()` 忽略首尾空白，写入的正文与外部文件一致。页面其余 demo `<style>` 与第二个 `<script>` 不受脚本触碰。
+
+### 运行时回归测试（2.1.1 起）
+
+```bash
+python3 tests/test_runtime.py   # 需 pip install playwright；可用 CHROMIUM_PATH 指定本机浏览器
+```
 
 ## 令牌速查
 

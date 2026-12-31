@@ -2492,7 +2492,7 @@ inkline.dock.refresh(dock);
     if (window.matchMedia) {
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
       var onChange = function () {
-        if ((root.getAttribute('data-theme-mode') || 'system') === 'system') applyTheme('system', true);
+        if ((root.getAttribute('data-theme-mode') || 'system') === 'system') applyTheme('system', false);
       };
       if (mq.addEventListener) mq.addEventListener('change', onChange);
       else if (mq.addListener) mq.addListener(onChange);
@@ -2867,8 +2867,8 @@ inkline.dock.refresh(dock);
     });
   }
   function selectDock(dock, item) {
-    if (!dock) return;
     if (typeof dock === 'string') dock = document.getElementById(dock);
+    if (!dock) return;
     var items = getDockItems(dock), idx = items.indexOf(item);
     if (idx < 0 || isDisabled(item) || item.hasAttribute('data-dock-action')) return;
     getNormalTabs(dock, false).forEach(function (el) {
@@ -3001,20 +3001,42 @@ inkline.dock.refresh(dock);
     });
     inertRecords = [];
   }
+  function markInert(el) {
+    if (!el || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+    inertRecords.push({ el: el, prev: el.hasAttribute('inert') });
+    el.setAttribute('inert', '');
+    if ('inert' in el) el.inert = true;
+  }
   function syncModalState() {
     restoreInertRecords();
     openStack = openStack.filter(function (m) { return m && m.classList.contains('is-open'); });
     var top = openStack[openStack.length - 1] || null;
+    openStack.forEach(function (m, i) {
+      /* 显式按打开栈顺序分配层叠，避免同 z-index 下 DOM 顺序与栈顶不一致 */
+      m.style.zIndex = 'calc(var(--ink-z-overlay) + ' + (i * 2) + ')';
+    });
     if (openStack.length) {
       if (!bodyOverflowSaved) { bodyOverflowBefore = document.body.style.overflow; bodyOverflowSaved = true; }
       document.body.style.overflow = 'hidden';
-      Array.prototype.slice.call(document.body.children).forEach(function (el) {
-        if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
-        if (el === top) { el.removeAttribute('inert'); if ('inert' in el) el.inert = false; return; }
-        inertRecords.push({ el: el, prev: el.hasAttribute('inert') });
-        el.setAttribute('inert', '');
-        if ('inert' in el) el.inert = true;
-      });
+      if (top) {
+        top.removeAttribute('inert');
+        if ('inert' in top) top.inert = false;
+      }
+      if (top && document.body.contains(top)) {
+        /* 沿 top 的祖先链逐级隔离兄弟子树：既不 inert top 自身或其祖先，也能完整隔离背景与底层弹层 */
+        var node = top;
+        while (node && node !== document.body && node.parentNode) {
+          var parent = node.parentNode;
+          Array.prototype.slice.call(parent.children).forEach(function (el) {
+            if (el !== node) markInert(el);
+          });
+          node = parent;
+        }
+      } else {
+        Array.prototype.slice.call(document.body.children).forEach(function (el) {
+          if (el !== top) markInert(el);
+        });
+      }
     } else if (bodyOverflowSaved) {
       document.body.style.overflow = bodyOverflowBefore;
       bodyOverflowSaved = false;
@@ -3052,15 +3074,23 @@ inkline.dock.refresh(dock);
     if (id) mask = typeof id === 'string' ? document.getElementById(id) : id;
     else mask = openStack[openStack.length - 1];
     if (!mask) return;
+    var wasOpen = mask.classList.contains('is-open') || openStack.indexOf(mask) >= 0;
     var trigger = mask.__inkTrigger;
     mask.classList.remove('is-open');
     mask.setAttribute('aria-hidden', 'true');
     openStack = openStack.filter(function (m) { return m !== mask; });
+    mask.style.removeProperty('z-index');
     syncModalState();
     mask.setAttribute('inert', '');
     if ('inert' in mask) mask.inert = true;
-    if (trigger && document.contains(trigger) && trigger.focus) trigger.focus({ preventScroll: true });
-    else {
+    if (!wasOpen) return;
+    var topAfter = openStack[openStack.length - 1] || null;
+    if (trigger && document.contains(trigger) && trigger.focus && !trigger.closest('[inert]')) {
+      trigger.focus({ preventScroll: true });
+    } else if (topAfter) {
+      var topSheet = topAfter.querySelector('.ink-sheet');
+      if (topSheet) topSheet.focus({ preventScroll: true });
+    } else {
       var fallback = getFocusable(document.body)[0];
       if (fallback) fallback.focus({ preventScroll: true });
     }
@@ -3081,9 +3111,9 @@ inkline.dock.refresh(dock);
       if (t.classList && t.classList.contains('ink-mask') && t.classList.contains('is-open')) closeSheet(t);
     });
     document.addEventListener('keydown', function (ev) {
-      var open = document.querySelectorAll('.ink-mask.is-open');
-      if (!open.length) return;
-      var top = open[open.length - 1], sheet = top.querySelector('.ink-sheet');
+      if (!openStack.length) return;
+      var top = openStack[openStack.length - 1], sheet = top && top.querySelector('.ink-sheet');
+      if (!top) return;
       if (ev.key === 'Escape') { ev.preventDefault(); closeSheet(top); return; }
       if (ev.key !== 'Tab' || !sheet) return;
       var focusables = getFocusable(sheet);
@@ -3154,7 +3184,7 @@ inkline.dock.refresh(dock);
       if ((el = t.closest('[data-income-scheme-toggle]'))) { applyIncome({ incomeIsRed: !incomeIsRed }); return; }
       if ((el = t.closest('[data-income-red]'))) { applyIncome({ incomeIsRed: el.getAttribute('data-income-red') !== 'false' }); return; }
       if ((el = t.closest('[data-font-level-set], [data-scale-level]'))) { setScaleLevel(el.getAttribute('data-font-level-set') || el.getAttribute('data-scale-level')); return; }
-      if ((el = t.closest('[data-font-level-step]'))) { setScaleLevel(scaleState.level + parseInt(el.getAttribute('data-font-level-step'), 10) || 0); return; }
+      if ((el = t.closest('[data-font-level-step]'))) { setScaleLevel(scaleState.level + (parseInt(el.getAttribute('data-font-level-step'), 10) || 0)); return; }
       if ((el = t.closest('[data-scale-reset]'))) { setScaleLevel(0); return; }
       if ((el = t.closest('.ink-switch')) && !el.hasAttribute('data-switch-manual')) {
         var checked = el.getAttribute('aria-checked') !== 'true';

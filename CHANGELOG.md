@@ -1,5 +1,24 @@
 # 更新日志
 
+## 2.1.1 - 2026-12-31
+
+运行时与主题边界逻辑修复补丁版。JS API 签名与视觉令牌值均无 Breaking 变更；`tokens/`、`css/` 令牌值不变（夜间选择器 `:root[data-theme="dark"]` 与 `:root` 同元素，派生 `var()` 令牌在夜间正确重解析，不存在 `pnl-hub` 中 `body.dark` 后代继承日间计算值的问题）。
+
+### 修复（实际运行逻辑错误）
+
+- **弹层键盘交互误操作底层弹层（`js/inkline.js`）**：`initSheets` 原先通过 `document.querySelectorAll('.ink-mask.is-open')` 取 DOM 顺序最后一项作为最上层，当弹层打开栈顺序与 DOM 顺序不一致时（例如后打开的子弹层在 DOM 中位置靠前），按 Esc 会关掉底层弹层、Tab 焦点圈定会把焦点尝试移入已 inert 的底层弹层。现统一改用 `openStack[openStack.length - 1]`，与关闭栈、`inert` 隔离完全一致。
+- **弹层栈顺序与视觉层叠不一致（`js/inkline.js`）**：多个 `.ink-mask` 共用 `--ink-z-overlay` 时，DOM 靠后的底层弹层会盖住后打开的栈顶弹层。`syncModalState` 现按 `openStack` 序号显式设置 `z-index: calc(var(--ink-z-overlay) + i*2)`，`closeSheet` 关闭时移除内联 `z-index`。
+- **非 `body` 直接子级弹层被祖先 `inert` 自我锁死（`js/inkline.js`）**：原 `syncModalState` 对除 `top` 以外的所有 `body` 子节点设 `inert`。若 `.ink-mask` 包在 `<div>`、`<main>` 或框架根节点内，`top` 的祖先容器被设为 `inert`，导致弹层自身无法聚焦、按钮无法点击、Tab 列表为空。现改为沿 `top` 祖先链逐级设置**兄弟子树** `inert`：既不触碰 `top` 及其任何祖先，又完整隔离其余背景与底层弹层；关闭后通过原值记录精确还原。
+- **乱序关闭弹层与重复 `close` 的焦点安全（`js/inkline.js`）**：`closeSheet` 对未打开弹层不再移动焦点；关闭非顶层弹层或触发器仍处于 `[inert]` 背景时，焦点回退到当前顶层弹层的 `.ink-sheet`，避免焦点掉入 inert 区域或 `body`。
+- **`system` 主题模式下系统深浅色变化不派发事件（`js/inkline.js`）**：`prefers-color-scheme` 变化监听原先调用 `applyTheme('system', true)`（静默），导致 `data-theme` 已切换但 `inkline:theme` 不派发，依赖事件更新图标的页面（如演示页右上角日/夜图标）停留在旧图标。现改为非静默派发，事件与属性/图标/`meta[name=theme-color]` 同步更新。
+- **边界参数容错（`js/inkline.js`）**：`selectDock('不存在的id', item)` 原先在字符串转 DOM 后未重新判空而抛出 `TypeError`，现安全返回；`data-font-level-step` 的 `parseInt` 修正括号优先级，非法步进值不再被 `|| 0` 误解析为跳回 0 档。
+
+### 测试与文档
+
+- 新增 `tests/test_runtime.py`：Python Playwright 实测回归（22 项断言），覆盖夜间派生令牌重解析、弹层乱序栈/z-index/Esc/Tab/焦点归还、深层容器内弹层可聚焦与真实点击、非顶层关闭与重复关闭、`selectDock` 容错、中心动作与导航切换、`system` 主题事件与图标联动、收支翻转、缩放互斥、纸张撕边与夜间不反色、外部三件套模式与单文件内联 0 报错/0 外部请求。
+- 同步更新 `docs/components.md` 第 9 节弹层无障碍运行时契约、`docs/theme.md` 主题事件说明与 `README.md`。
+- 内联 `index.html` 已通过 `python3 scripts/sync_index.py` 同步并通过 `--check`。
+
 ## 2.1.0 - 2026-12-31
 
 记账字阶（标题 / 正文 / 列表 / 金额）与按钮三档尺寸×颜色正交、场景规范落地版。纯 CSS/令牌/文档/演示页与验收脚本更新，JS API 签名不变；包含多项**视觉可见变更（Breaking Visual）**，升级前请阅读下方迁移说明。

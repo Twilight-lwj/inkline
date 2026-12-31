@@ -344,8 +344,8 @@
 无障碍运行时契约：
 
 - 打开：移除 mask 的 `inert`、加 `.is-open` 与 `aria-hidden="false"`；确保内部 `.ink-sheet` 有 `role="dialog" aria-modal="true" tabindex="-1"` 和有效 `aria-labelledby`（缺失时自动生成标题 id），焦点放到 sheet 上（焦点环内缩 `outline: 2px solid var(--ink-focus); outline-offset: -4px`）。
-- 背景隔离与滚动锁：`body` 直接子节点中除当前最上层 mask 外设 `inert`（记录恢复原值），嵌套弹层时底层弹层也保持 inert；锁定 `body.style.overflow='hidden'`，栈清空后恢复。
-- 焦点圈定：Tab / Shift+Tab 在 sheet 内首尾循环；关闭只响应最上层 Esc、关闭按钮、遮罩或 API，恢复背景 inert、overflow 并把焦点还给触发元素。
+- 背景隔离与滚动锁：沿当前栈顶 mask（`openStack` 最上层）的祖先链逐级给其**兄弟子树**设 `inert`（记录并恢复原值），因此即使 `.ink-mask` 嵌套在 `<main>` 或普通 `<div>` 内，也不会因祖先被 inert 而自我锁死；嵌套弹层时底层弹层始终保持 inert，栈顶 mask 按栈序获得递增 `z-index`（`calc(var(--ink-z-overlay) + i*2)`）。锁定 `body.style.overflow='hidden'`，栈清空后恢复。
+- 焦点圈定：Tab / Shift+Tab 按 `openStack` 栈顶 mask 内首尾循环；Esc 只关闭 `openStack` 栈顶弹层（不依赖 DOM 先后顺序），关闭按钮、遮罩或 API 同理。关闭后恢复背景 inert、overflow 并把焦点还给非 inert 触发元素；若触发器不可用或仍在 inert 背景中且仍有弹层打开，则焦点回到剩余栈顶弹层 sheet；对未打开弹层调用 `close` 不抢占当前焦点。
 
 ## 10. Toast `.ink-toast` 与骨架 `.ink-skel`
 
